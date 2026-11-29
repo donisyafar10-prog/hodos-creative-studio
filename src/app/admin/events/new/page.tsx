@@ -17,7 +17,12 @@ export default function NewEventPage() {
     setError(null)
 
     const formData = new FormData(e.currentTarget)
-    const data = Object.fromEntries(formData.entries())
+    const data: Record<string, any> = Object.fromEntries(formData.entries())
+
+    // Convert string to number for tingkat_kualitas
+    if (data.tingkat_kualitas) {
+      data.tingkat_kualitas = parseInt(data.tingkat_kualitas as string, 10)
+    }
 
     try {
       const res = await fetch('/api/admin/events', {
@@ -61,6 +66,27 @@ export default function NewEventPage() {
         <div className="space-y-2">
           <Label htmlFor="lokasi">Lokasi</Label>
           <Input id="lokasi" name="lokasi" placeholder="Contoh: Kolam Renang UHO, Kendari" />
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="cabang_olahraga">Cabang Olahraga</Label>
+          <select id="cabang_olahraga" name="cabang_olahraga" required className="w-full px-3 py-2 bg-background border border-input rounded text-sm focus:outline-none focus:ring-2 focus:ring-ring">
+            <option value="">Pilih cabang olahraga...</option>
+            <option value="renang">Renang</option>
+            <option value="selam">Selam</option>
+          </select>
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="tingkat_kualitas">Tingkat Kualitas (Bintang)</Label>
+          <select id="tingkat_kualitas" name="tingkat_kualitas" required className="w-full px-3 py-2 bg-background border border-input rounded text-sm focus:outline-none focus:ring-2 focus:ring-ring">
+            <option value="">Pilih tingkat kualitas...</option>
+            <option value="1">⭐ Bintang 1</option>
+            <option value="2">⭐⭐ Bintang 2</option>
+            <option value="3">⭐⭐⭐ Bintang 3</option>
+            <option value="4">⭐⭐⭐⭐ Bintang 4</option>
+            <option value="5">⭐⭐⭐⭐⭐ Bintang 5</option>
+          </select>
         </div>
 
         <div className="flex gap-4">

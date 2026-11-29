@@ -22,7 +22,12 @@ export default function WasitDashboard({
 }) {
   return (
     <div className="space-y-6">
-      <h1 className="font-anton text-3xl mb-2 uppercase">Dashboard Wasit</h1>
+      <div className="flex items-center justify-between">
+        <h1 className="font-anton text-3xl mb-2 uppercase">Dashboard Wasit</h1>
+        <Link href="/" className="text-sm underline underline-offset-4">
+          ← Kembali ke Beranda
+        </Link>
+      </div>
       <p className="text-sm text-muted-foreground">
         Selamat datang, {profile.nama ?? 'Wasit'} ({profile.role})
       </p>

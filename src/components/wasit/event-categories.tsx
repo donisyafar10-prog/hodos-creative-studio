@@ -24,9 +24,14 @@ export default function WasitEventCategories({
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="font-anton text-3xl mb-2 uppercase">{event.nama}</h1>
-        <a href="/wasit" className="text-sm underline underline-offset-4">
-          ← Kembali
-        </a>
+        <div className="flex gap-4">
+          <a href="/wasit" className="text-sm underline underline-offset-4">
+            ← Kembali ke Dashboard Wasit
+          </a>
+          <a href="/" className="text-sm underline underline-offset-4">
+            ← Kembali ke Beranda
+          </a>
+        </div>
       </div>
 
       <h2 className="text-xl font-semibold uppercase mb-4">Pilih Kategori</h2>

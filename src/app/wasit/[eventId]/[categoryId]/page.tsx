@@ -1,6 +1,7 @@
 import { createServerClient } from '@/lib/supabase/server'
 import { requireRole } from '@/lib/auth'
 import WasitTimeInput from '@/components/wasit/time-input'
+import Link from 'next/link'
 
 export default async function WasitCategoryPage({
   params,
@@ -80,7 +81,15 @@ export default async function WasitCategoryPage({
     <div className="min-h-screen bg-background text-foreground py-12 px-4">
       <div className="max-w-7xl mx-auto">
         <div className="flex items-center justify-between mb-8">
-          <div>
+          <div className="flex flex-col gap-2">
+            <div className="flex gap-4">
+              <Link href="/wasit" className="text-sm underline underline-offset-4">
+                ← Kembali ke Dashboard Wasit
+              </Link>
+              <Link href="/" className="text-sm underline underline-offset-4">
+                ← Kembali ke Beranda
+              </Link>
+            </div>
             <h1 className="font-anton text-4xl uppercase">{event.nama}</h1>
             <p className="text-muted-foreground">
               {category.gaya} {category.jenis_kelamin} &nbsp;|&nbsp;

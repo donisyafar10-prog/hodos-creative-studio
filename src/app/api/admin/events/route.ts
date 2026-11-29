@@ -73,10 +73,10 @@ export async function POST(req: Request) {
   }
 
   const body = await req.json()
-  const { nama, tanggal, lokasi } = body
+  const { nama, tanggal, lokasi, cabang_olahraga, tingkat_kualitas } = body
 
-  if (!nama || !tanggal) {
-    return NextResponse.json({ error: 'Nama dan tanggal wajib diisi' }, { status: 400 })
+  if (!nama || !tanggal || !cabang_olahraga || !tingkat_kualitas) {
+    return NextResponse.json({ error: 'Nama, tanggal, cabang olahraga, dan tingkat kualitas wajib diisi' }, { status: 400 })
   }
 
   const { data: event, error } = await supabase
@@ -85,6 +85,8 @@ export async function POST(req: Request) {
       nama,
       tanggal,
       lokasi,
+      cabang_olahraga,
+      tingkat_kualitas,
       status: 'draft',
       created_by: user.id,
     })
