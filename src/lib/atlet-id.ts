@@ -19,7 +19,7 @@ export async function generateAtletId(): Promise<string> {
 
   for (let attempt = 0; attempt < 10; attempt++) {
     const num = String(Math.floor(Math.random() * 90000) + 10000).padStart(5, '0')
-    const id = `HSD-${num}`
+    const id = `HDS-${num}`
     const { data } = await supabase
       .from('participants')
       .select('id')
