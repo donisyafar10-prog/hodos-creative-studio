@@ -1,0 +1,51 @@
+- generic [active] [ref=f24e1]:
+  - generic [ref=f24e3]:
+    - generic [ref=f24e5]:
+      - link "← Kembali ke Beranda" [ref=f24e6] [cursor=pointer]:
+        - /url: /
+      - heading "Panel Official" [level=1] [ref=f24e7]
+      - paragraph [ref=f24e8]: "Profil Tim: (POSSI) Kendari"
+    - generic [ref=f24e9]:
+      - generic [ref=f24e10]:
+        - heading "Profil Tim" [level=2] [ref=f24e11]
+        - generic [ref=f24e12]:
+          - generic [ref=f24e13]:
+            - text: Nama Tim
+            - paragraph [ref=f24e14]: (POSSI) Kendari
+          - paragraph [ref=f24e15]: Profil tim ini terhubung dengan akun Official/Tim Anda. Data atlet yang didaftarkan akan masuk ke database tim ini (semua event).
+      - generic [ref=f24e16]:
+        - heading "Daftarkan Atlit" [level=2] [ref=f24e17]
+        - generic [ref=f24e18]:
+          - generic [ref=f24e19]:
+            - text: Nama Atlet
+            - textbox "Nama Atlet" [ref=f24e20]:
+              - /placeholder: "Contoh: Ahmad Fikri"
+          - generic [ref=f24e21]:
+            - text: Tempat Lahir
+            - textbox "Tempat Lahir" [ref=f24e22]:
+              - /placeholder: "Contoh: Kendari"
+          - generic [ref=f24e23]:
+            - text: Tanggal Lahir
+            - textbox "Tanggal Lahir" [ref=f24e24]
+          - generic [ref=f24e25]:
+            - text: Jenis Kelamin
+            - combobox "Jenis Kelamin" [ref=f24e26]:
+              - option "Pilih..." [selected]
+              - option "Putra"
+              - option "Putri"
+          - button "Daftarkan Atlit" [ref=f24e27] [cursor=pointer]
+    - generic [ref=f24e28]:
+      - heading "Daftar Atlit Terdaftar" [level=2] [ref=f24e29]
+      - table [ref=f24e31]:
+        - rowgroup [ref=f24e32]:
+          - row [ref=f24e33]:
+            - columnheader "ID" [ref=f24e34]
+            - columnheader "Nama" [ref=f24e35]
+            - columnheader "Tim" [ref=f24e36]
+            - columnheader "Tempat Lahir" [ref=f24e37]
+            - columnheader "Tanggal Lahir" [ref=f24e38]
+            - columnheader "Gender" [ref=f24e39]
+        - rowgroup [ref=f24e40]:
+          - row [ref=f24e41]:
+            - cell "Belum ada atlet terdaftar." [ref=f24e42]
+  - alert [ref=f24e43]

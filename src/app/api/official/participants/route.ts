@@ -46,11 +46,13 @@ export async function GET() {
     .order('nama', { ascending: true })
 
   // Filter by team for non-super_admin
+  // Panel official: team global (event_id IS NULL)
   if (auth.profile.role !== 'super_admin') {
     const { data: userTeams } = await supabase
       .from('teams')
       .select('id')
       .eq('nama', auth.profile.nama)
+      .is('event_id', null)
     if (userTeams && userTeams.length > 0) {
       const teamIds = userTeams.map((t: any) => t.id)
       query = query.in('team_id', teamIds)

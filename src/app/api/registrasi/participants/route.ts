@@ -58,8 +58,8 @@ export async function POST(req: Request) {
   const atletId = await generateAtletId()
 
   // Tentukan team_id
-  // Untuk super_admin: team_id yang dikirim adalah profile ID dari akun official
-  // Cari team berdasarkan nama tim (timToUse) dan event_id (jika ada)
+  // Untuk panel official (tanpa event_id): cari/buat team global (tanpa event_id) berdasarkan nama tim
+  // Untuk registrasi event (dengan event_id): cari/buat team per event
   let resolvedTeamId: string | null = team_id || null
   if (!resolvedTeamId && timToUse) {
     let teamQuery = supabase
@@ -69,6 +69,9 @@ export async function POST(req: Request) {
 
     if (event_id) {
       teamQuery = teamQuery.eq('event_id', event_id)
+    } else {
+      // Panel official: team global (event_id IS NULL)
+      teamQuery = teamQuery.is('event_id', null)
     }
 
     const { data: existingTeams } = await teamQuery
@@ -80,6 +83,7 @@ export async function POST(req: Request) {
       if (event_id) {
         insertData.event_id = event_id
       }
+      // Panel official: tidak set event_id (team global)
       const { data: newTeam } = await supabase
         .from('teams')
         .insert(insertData)
