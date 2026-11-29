@@ -13,6 +13,11 @@ interface Event {
   tanggal: string | null
 }
 
+interface Team {
+  id: string
+  nama: string
+}
+
 interface Participant {
   id: string
   nama: string
@@ -32,34 +37,60 @@ interface Category {
   sesi: string
 }
 
+interface UserProfile {
+  role: string | null
+  nama: string | null
+}
+
 export default function OfficialPanel({ events, userName }: { events: Event[]; userName: string }) {
   const [selectedEventId, setSelectedEventId] = useState<string | null>(null)
   const [participants, setParticipants] = useState<Participant[]>([])
   const [categories, setCategories] = useState<Category[]>([])
+  const [teams, setTeams] = useState<Team[]>([])
   const [loading, setLoading] = useState(false)
+  const [userProfile, setUserProfile] = useState<UserProfile>({ role: null, nama: null })
 
   // Form daftarkan atlet
   const [formError, setFormError] = useState<string | null>(null)
+  const [formSuccess, setFormSuccess] = useState<string | null>(null)
   const [formLoading, setFormLoading] = useState(false)
   const [nama, setNama] = useState('')
   const [tempatLahir, setTempatLahir] = useState('')
   const [tanggalLahir, setTanggalLahir] = useState('')
   const [gender, setGender] = useState('')
+  const [selectedTeam, setSelectedTeam] = useState<string>('')
 
   const event = events.find((e) => e.id === selectedEventId)
+  const isSuperAdmin = userProfile.role === 'super_admin'
+
+  const loadProfile = async () => {
+    try {
+      const res = await fetch('/api/auth/role', { cache: 'no-store' })
+      const json = await res.json()
+      setUserProfile({ role: json.role ?? null, nama: userName })
+    } catch {}
+  }
 
   const loadData = async () => {
     if (!selectedEventId) return
     setLoading(true)
     try {
-      const [participantsRes, categoriesRes] = await Promise.all([
+      const [participantsRes, categoriesRes, teamsRes] = await Promise.all([
         fetch(`/api/registrasi/participants?event_id=${selectedEventId}`),
         fetch(`/api/registrasi/categories?event_id=${selectedEventId}`),
+        fetch(`/api/registrasi/teams?event_id=${selectedEventId}`),
       ])
       const participantsJson = await participantsRes.json()
       const categoriesJson = await categoriesRes.json()
+      const teamsJson = await teamsRes.json()
       setParticipants(Array.isArray(participantsJson) ? participantsJson : [])
       setCategories(Array.isArray(categoriesJson) ? categoriesJson : [])
+      setTeams(Array.isArray(teamsJson) ? teamsJson : [])
+
+      // Set default selected team for super_admin
+      if (isSuperAdmin && teamsJson.length > 0) {
+        setSelectedTeam(teamsJson[0].id)
+      }
     } catch {
       // silently ignore
     } finally {
@@ -68,16 +99,29 @@ export default function OfficialPanel({ events, userName }: { events: Event[]; u
   }
 
   useEffect(() => {
+    loadProfile()
+  }, [])
+
+  useEffect(() => {
     loadData()
   }, [selectedEventId])
 
   const handleAddAthlete = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     setFormError(null)
+    setFormSuccess(null)
     setFormLoading(true)
 
     if (!nama || !tempatLahir || !tanggalLahir || !gender) {
       setFormError('Semua field wajib diisi.')
+      setFormLoading(false)
+      return
+    }
+
+    // For super_admin, require team selection
+    const timToUse = isSuperAdmin ? selectedTeam : userName
+    if (isSuperAdmin && !timToUse) {
+      setFormError('Pilih tim terlebih dahulu.')
       setFormLoading(false)
       return
     }
@@ -88,7 +132,7 @@ export default function OfficialPanel({ events, userName }: { events: Event[]; u
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           nama,
-          tim: userName,
+          tim: timToUse,
           tempat_lahir: tempatLahir,
           tanggal_lahir: tanggalLahir,
           gender,
@@ -102,6 +146,7 @@ export default function OfficialPanel({ events, userName }: { events: Event[]; u
         return
       }
 
+      setFormSuccess(`Atlet "${nama}" berhasil didaftarkan ke tim ${timToUse}`)
       setNama('')
       setTempatLahir('')
       setTanggalLahir('')
@@ -190,7 +235,28 @@ export default function OfficialPanel({ events, userName }: { events: Event[]; u
                 {formError}
               </div>
             )}
+            {formSuccess && (
+              <div className="mb-4 p-3 rounded bg-green/10 text-green text-sm border border-green/20">
+                {formSuccess}
+              </div>
+            )}
             <form onSubmit={handleAddAthlete} className="space-y-4">
+              {isSuperAdmin && (
+                <div>
+                  <Label htmlFor="team_select">Pilih Tim</Label>
+                  <select
+                    id="team_select"
+                    value={selectedTeam}
+                    onChange={(e) => setSelectedTeam(e.target.value)}
+                    className="w-full px-3 py-2 bg-background border border-input rounded text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+                  >
+                    <option value="">Pilih tim...</option>
+                    {teams.map((t) => (
+                      <option key={t.id} value={t.id}>{t.nama}</option>
+                    ))}
+                  </select>
+                </div>
+              )}
               <div>
                 <Label htmlFor="nama">Nama Atlet</Label>
                 <Input id="nama" value={nama} onChange={(e) => setNama(e.target.value)} required placeholder="Contoh: Ahmad Fikri" />
@@ -237,6 +303,7 @@ export default function OfficialPanel({ events, userName }: { events: Event[]; u
                 <tr>
                   <th className="p-3 border border-border text-xs uppercase">ID</th>
                   <th className="p-3 border border-border text-xs uppercase">Nama</th>
+                  <th className="p-3 border border-border text-xs uppercase">Tim</th>
                   <th className="p-3 border border-border text-xs uppercase">Tempat Lahir</th>
                   <th className="p-3 border border-border text-xs uppercase">Tanggal Lahir</th>
                   <th className="p-3 border border-border text-xs uppercase">Gender</th>
@@ -245,7 +312,7 @@ export default function OfficialPanel({ events, userName }: { events: Event[]; u
               <tbody className="divide-y divide-border">
                 {participants.length === 0 ? (
                   <tr>
-                    <td className="p-4 text-center text-muted-foreground italic" colSpan={5}>
+                    <td className="p-4 text-center text-muted-foreground italic" colSpan={6}>
                       Belum ada atlet terdaftar.
                     </td>
                   </tr>
@@ -254,6 +321,7 @@ export default function OfficialPanel({ events, userName }: { events: Event[]; u
                     <tr key={p.id} className="hover:bg-muted/50 transition-colors">
                       <td className="p-3 border border-border font-mono text-xs">{p.atlet_id ?? '-'}</td>
                       <td className="p-3 border border-border font-medium">{p.nama}</td>
+                      <td className="p-3 border border-border text-muted-foreground">{p.team_nama ?? '-'}</td>
                       <td className="p-3 border border-border text-muted-foreground">{p.tempat_lahir ?? '-'}</td>
                       <td className="p-3 border border-border text-muted-foreground">
                         {p.tanggal_lahir ? new Date(p.tanggal_lahir).toLocaleDateString('id-ID') : '-'}

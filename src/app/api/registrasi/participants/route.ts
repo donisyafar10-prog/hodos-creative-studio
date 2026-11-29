@@ -9,7 +9,7 @@ async function getAuthorizedProfile(supabase: any) {
 
   const { data: profile } = await supabase
     .from('profiles')
-    .select('role')
+    .select('role, nama')
     .eq('id', user.id)
     .single()
 
@@ -46,16 +46,24 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Field wajib: nama, tempat_lahir, tanggal_lahir, gender, event' }, { status: 400 })
   }
 
+  // Tentukan tim yang digunakan
+  let timToUse = tim
+  if (auth.profile.role === 'official' || auth.profile.role === 'admin') {
+    // Official/admin biasa: wajib pakai nama tim sendiri (dari profil)
+    timToUse = auth.profile.nama
+  }
+  // super_admin: bisa pakai tim dari request (tim parameter)
+
   // Generate unique atlet_id (HSD-XXXXX)
   const atletId = await generateAtletId()
 
-  // Tentukan team_id: dari team_id langsung, atau cari/buat berdasarkan nama tim
+  // Tentukan team_id: cari/buat berdasarkan nama tim
   let resolvedTeamId: string | null = team_id || null
-  if (!resolvedTeamId && tim) {
+  if (!resolvedTeamId && timToUse) {
     const { data: existingTeam } = await supabase
       .from('teams')
       .select('id')
-      .eq('nama', tim)
+      .eq('nama', timToUse)
       .eq('event_id', event_id)
       .single()
 
@@ -64,7 +72,7 @@ export async function POST(req: Request) {
     } else {
       const { data: newTeam } = await supabase
         .from('teams')
-        .insert({ nama: tim, event_id })
+        .insert({ nama: timToUse, event_id })
         .select('id')
         .single()
       resolvedTeamId = newTeam?.id ?? null
@@ -130,6 +138,23 @@ export async function GET(req: Request) {
     .from('participants')
     .select('id, nama, atlet_id, tempat_lahir, tanggal_lahir, team_id, tahun_lahir, gender, event_category_id, teams(nama)')
     .order('nama', { ascending: true })
+
+  // Filter by team for non-super_admin
+  if (auth.profile.role !== 'super_admin') {
+    // Cari team_id berdasarkan nama tim dari profil
+    const { data: userTeam } = await supabase
+      .from('teams')
+      .select('id')
+      .eq('nama', auth.profile.nama)
+      .eq('event_id', eventId)
+      .single()
+    if (userTeam) {
+      query = query.eq('team_id', userTeam.id)
+    } else {
+      // Tim tidak ditemukan untuk event ini
+      return NextResponse.json([])
+    }
+  }
 
   if (categoryIds.length > 0) {
     query = query.in('event_category_id', categoryIds)
