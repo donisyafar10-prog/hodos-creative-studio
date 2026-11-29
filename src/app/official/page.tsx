@@ -29,11 +29,5 @@ export default async function OfficialPageWrapper() {
     .eq('id', user?.id)
     .single()
 
-  const { data: events } = await supabase
-    .from('events')
-    .select('*')
-    .in('status', ['published', 'ongoing'])
-    .order('tanggal', { ascending: true })
-
-  return <OfficialPanel events={events ?? []} userName={profile?.nama ?? 'Tim'} />
+  return <OfficialPanel userName={profile?.nama ?? 'Tim'} />
 }

@@ -1,22 +1,10 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-
-interface Event {
-  id: string
-  nama: string
-  tanggal: string | null
-}
-
-interface Team {
-  id: string
-  nama: string
-}
 
 interface Participant {
   id: string
@@ -29,12 +17,9 @@ interface Participant {
   event_category_id: string | null
 }
 
-interface Category {
+interface Team {
   id: string
-  nomor_acara: string
-  gaya: string
-  jenis_kelamin: string
-  sesi: string
+  nama: string
 }
 
 interface UserProfile {
@@ -42,10 +27,8 @@ interface UserProfile {
   nama: string | null
 }
 
-export default function OfficialPanel({ events, userName }: { events: Event[]; userName: string }) {
-  const [selectedEventId, setSelectedEventId] = useState<string | null>(null)
+export default function OfficialPanel({ userName }: { userName: string }) {
   const [participants, setParticipants] = useState<Participant[]>([])
-  const [categories, setCategories] = useState<Category[]>([])
   const [teams, setTeams] = useState<Team[]>([])
   const [loading, setLoading] = useState(false)
   const [userProfile, setUserProfile] = useState<UserProfile>({ role: null, nama: null })
@@ -60,7 +43,6 @@ export default function OfficialPanel({ events, userName }: { events: Event[]; u
   const [gender, setGender] = useState('')
   const [selectedTeam, setSelectedTeam] = useState<string>('')
 
-  const event = events.find((e) => e.id === selectedEventId)
   const isSuperAdmin = userProfile.role === 'super_admin'
 
   const loadProfile = async () => {
@@ -72,25 +54,18 @@ export default function OfficialPanel({ events, userName }: { events: Event[]; u
   }
 
   const loadData = async () => {
-    if (!selectedEventId) return
     setLoading(true)
     try {
-      const [participantsRes, categoriesRes, teamsRes] = await Promise.all([
-        fetch(`/api/registrasi/participants?event_id=${selectedEventId}`),
-        fetch(`/api/registrasi/categories?event_id=${selectedEventId}`),
-        fetch(`/api/registrasi/teams?event_id=${selectedEventId}`),
-      ])
-      const participantsJson = await participantsRes.json()
-      const categoriesJson = await categoriesRes.json()
+      const teamsRes = await fetch('/api/registrasi/teams')
       const teamsJson = await teamsRes.json()
-      setParticipants(Array.isArray(participantsJson) ? participantsJson : [])
-      setCategories(Array.isArray(categoriesJson) ? categoriesJson : [])
       setTeams(Array.isArray(teamsJson) ? teamsJson : [])
-
-      // Set default selected team for super_admin
-      if (isSuperAdmin && teamsJson.length > 0) {
+      if (isSuperAdmin && Array.isArray(teamsJson) && teamsJson.length > 0) {
         setSelectedTeam(teamsJson[0].id)
       }
+
+      const participantsRes = await fetch('/api/official/participants')
+      const participantsJson = await participantsRes.json()
+      setParticipants(Array.isArray(participantsJson) ? participantsJson : [])
     } catch {
       // silently ignore
     } finally {
@@ -103,8 +78,10 @@ export default function OfficialPanel({ events, userName }: { events: Event[]; u
   }, [])
 
   useEffect(() => {
-    loadData()
-  }, [selectedEventId])
+    if (userProfile.role) {
+      loadData()
+    }
+  }, [userProfile.role])
 
   const handleAddAthlete = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -118,7 +95,6 @@ export default function OfficialPanel({ events, userName }: { events: Event[]; u
       return
     }
 
-    // For super_admin, require team selection
     const timToUse = isSuperAdmin ? selectedTeam : userName
     if (isSuperAdmin && !timToUse) {
       setFormError('Pilih tim terlebih dahulu.')
@@ -136,7 +112,6 @@ export default function OfficialPanel({ events, userName }: { events: Event[]; u
           tempat_lahir: tempatLahir,
           tanggal_lahir: tanggalLahir,
           gender,
-          event_id: selectedEventId,
         }),
       })
       if (!res.ok) {
@@ -146,7 +121,10 @@ export default function OfficialPanel({ events, userName }: { events: Event[]; u
         return
       }
 
-      setFormSuccess(`Atlet "${nama}" berhasil didaftarkan ke tim ${timToUse}`)
+      const teamName = isSuperAdmin
+        ? (teams.find((t) => t.id === selectedTeam)?.nama ?? timToUse)
+        : userName
+      setFormSuccess(`Atlet "${nama}" berhasil didaftarkan ke tim ${teamName}`)
       setNama('')
       setTempatLahir('')
       setTanggalLahir('')
@@ -159,57 +137,19 @@ export default function OfficialPanel({ events, userName }: { events: Event[]; u
     }
   }
 
-  if (!events.length) {
-    return (
-      <div className="min-h-screen flex items-center justify-center p-4">
-        <div className="text-center">
-          <h1 className="text-2xl font-bold mb-2">Belum ada event yang aktif</h1>
-          <p className="text-muted-foreground">Silakan tunggu hingga ada event yang dipublikasikan.</p>
-        </div>
-      </div>
-    )
-  }
-
-  if (!selectedEventId) {
-    return (
-      <div className="min-h-screen bg-background text-foreground py-12 px-4">
-        <div className="max-w-2xl mx-auto">
-          <h1 className="font-anton text-4xl mb-8 uppercase text-center">Pilih Event</h1>
-          <div className="space-y-3">
-            {events.map((event) => (
-              <div
-                key={event.id}
-                onClick={() => setSelectedEventId(event.id)}
-                className="block border border-border rounded-lg p-6 hover:bg-muted/50 transition-colors text-left cursor-pointer"
-              >
-                <h2 className="font-anton text-xl mb-1 uppercase">{event.nama}</h2>
-                <p className="text-sm text-muted-foreground">
-                  {event.tanggal ? new Date(event.tanggal).toLocaleDateString('id-ID') : '-'}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    )
-  }
-
   return (
     <div className="min-h-screen bg-background text-foreground py-6 px-4">
       <div className="max-w-7xl mx-auto">
         <div className="flex items-center justify-between mb-8">
           <div>
-            <Link href="/registrasi" className="text-sm underline underline-offset-4">
-              ← Kembali ke pilihan event
+            <Link href="/" className="text-sm underline underline-offset-4">
+              ← Kembali ke Beranda
             </Link>
-            <h1 className="font-anton text-3xl mb-1 uppercase">{event?.nama}</h1>
+            <h1 className="font-anton text-3xl mb-1 uppercase mt-2">Panel Official</h1>
             <p className="text-sm text-muted-foreground">
               Profil Tim: <span className="font-bold">{userName}</span>
             </p>
           </div>
-          <Button onClick={() => setSelectedEventId(null)} variant="outline">
-            Pilih Event Lain
-          </Button>
         </div>
 
         <div className="grid gap-8 lg:grid-cols-2">
@@ -222,7 +162,7 @@ export default function OfficialPanel({ events, userName }: { events: Event[]; u
                 <p className="font-medium">{userName}</p>
               </div>
               <p className="text-sm text-muted-foreground">
-                Profil tim ini terhubung dengan akun Official/Tim Anda. Data atlet yang didaftarkan akan masuk ke database tim ini.
+                Profil tim ini terhubung dengan akun Official/Tim Anda. Data atlet yang didaftarkan akan masuk ke database tim ini (semua event).
               </p>
             </div>
           </div>
