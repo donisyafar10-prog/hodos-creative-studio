@@ -47,13 +47,13 @@ export async function GET() {
 
   // Filter by team for non-super_admin
   if (auth.profile.role !== 'super_admin') {
-    const { data: userTeam } = await supabase
+    const { data: userTeams } = await supabase
       .from('teams')
       .select('id')
       .eq('nama', auth.profile.nama)
-      .single()
-    if (userTeam) {
-      query = query.eq('team_id', userTeam.id)
+    if (userTeams && userTeams.length > 0) {
+      const teamIds = userTeams.map((t: any) => t.id)
+      query = query.in('team_id', teamIds)
     } else {
       return NextResponse.json([])
     }

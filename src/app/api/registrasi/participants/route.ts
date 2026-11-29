@@ -70,10 +70,10 @@ export async function POST(req: Request) {
       teamQuery = teamQuery.eq('event_id', event_id)
     }
 
-    const { data: existingTeam } = await teamQuery.single()
+    const { data: existingTeams } = await teamQuery
 
-    if (existingTeam) {
-      resolvedTeamId = existingTeam.id
+    if (existingTeams && existingTeams.length > 0) {
+      resolvedTeamId = existingTeams[0].id
     } else {
       const insertData: any = { nama: timToUse }
       if (event_id) {
