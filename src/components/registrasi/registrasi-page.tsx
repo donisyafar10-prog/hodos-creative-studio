@@ -36,14 +36,24 @@ interface Category {
   sesi: string
 }
 
-export default function RegistrasiPage({ events }: { events: Event[] }) {
+export default function RegistrasiPage({ events, userName }: { events: Event[]; userName: string }) {
   const [selectedEventId, setSelectedEventId] = useState<string | null>(null)
   const [teams, setTeams] = useState<Team[]>([])
   const [participants, setParticipants] = useState<Participant[]>([])
   const [categories, setCategories] = useState<Category[]>([])
   const [loading, setLoading] = useState(false)
+
+  // Form individu
   const [formError, setFormError] = useState<string | null>(null)
   const [formLoading, setFormLoading] = useState(false)
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([])
+
+  // Form estafet
+  const [estafetError, setEstafetError] = useState<string | null>(null)
+  const [estafetLoading, setEstafetLoading] = useState(false)
+  const [estafetTeam, setEstafetTeam] = useState('')
+  const [estafetAthletes, setEstafetAthletes] = useState<string[]>(['', '', '', ''])
+  const [estafetCategory, setEstafetCategory] = useState('')
 
   const event = events.find((e) => e.id === selectedEventId)
 
@@ -73,51 +83,94 @@ export default function RegistrasiPage({ events }: { events: Event[] }) {
     loadData()
   }, [selectedEventId])
 
-  const handleAddParticipant = async (e: React.FormEvent<HTMLFormElement>) => {
+  const handleCategoryToggle = (catId: string) => {
+    setSelectedCategories((prev) =>
+      prev.includes(catId) ? prev.filter((c) => c !== catId) : [...prev, catId]
+    )
+  }
+
+  const handleAddIndividual = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     setFormError(null)
     setFormLoading(true)
 
     const formData = new FormData(e.currentTarget)
-    const teamId = formData.get('team_id')
-    const nama = formData.get('nama')
-    const tahun_lahir = formData.get('tahun_lahir')
-    const gender = formData.get('gender')
-    const kategori_id = formData.get('kategori_id')
+    const nama = formData.get('nama') as string
 
-    if (!teamId || !nama || !kategori_id) {
-      setFormError('Tim, nama atlet, dan kategori wajib diisi.')
+    if (!nama || selectedCategories.length === 0) {
+      setFormError('Nama atlet dan minimal 1 nomor acara wajib diisi.')
       setFormLoading(false)
       return
     }
 
     try {
-      const res = await fetch('/api/registrasi/participants', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          nama,
-          tim: '', // tim akan diambil dari team_id dipilih
-          tahun_lahir: tahun_lahir || null,
-          gender: gender || null,
-          event_id: selectedEventId,
-          kategori_id: kategori_id || null,
-          team_id: teamId,
-        }),
-      })
-
-      if (!res.ok) {
-        const err = await res.json()
-        setFormError(err.error ?? 'Gagal mendaftarkan atlet')
-        return
+      // Daftarkan atlet untuk setiap kategori yang dicentang
+      for (const catId of selectedCategories) {
+        const res = await fetch('/api/registrasi/participants', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            nama,
+            tim: userName,
+            event_id: selectedEventId,
+            kategori_id: catId,
+          }),
+        })
+        if (!res.ok) {
+          const err = await res.json()
+          setFormError(err.error ?? 'Gagal mendaftarkan atlet')
+          setFormLoading(false)
+          return
+        }
       }
 
       e.currentTarget.reset()
+      setSelectedCategories([])
       await loadData()
     } catch {
       setFormError('Terjadi kesalahan saat mendaftarkan atlet.')
     } finally {
       setFormLoading(false)
+    }
+  }
+
+  const handleAddEstafet = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    setEstafetError(null)
+    setEstafetLoading(true)
+
+    if (!estafetTeam || !estafetCategory || estafetAthletes.some((a) => !a)) {
+      setEstafetError('Tim, kategori, dan semua 4 atlet wajib diisi.')
+      setEstafetLoading(false)
+      return
+    }
+
+    try {
+      const res = await fetch('/api/registrasi/estafet', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          event_id: selectedEventId,
+          kategori_id: estafetCategory,
+          team_name: estafetTeam,
+          athlete_ids: estafetAthletes,
+        }),
+      })
+      if (!res.ok) {
+        const err = await res.json()
+        setEstafetError(err.error ?? 'Gagal mendaftarkan tim estafet')
+        setEstafetLoading(false)
+        return
+      }
+
+      setEstafetTeam('')
+      setEstafetAthletes(['', '', '', ''])
+      setEstafetCategory('')
+      await loadData()
+    } catch {
+      setEstafetError('Terjadi kesalahan saat mendaftarkan tim estafet.')
+    } finally {
+      setEstafetLoading(false)
     }
   }
 
@@ -156,6 +209,9 @@ export default function RegistrasiPage({ events }: { events: Event[] }) {
     )
   }
 
+  // Atlet yang sudah terdaftar oleh tim ini (untuk dropdown estafet)
+  const myAthletes = participants.filter((p) => p.team_nama === userName)
+
   return (
     <div className="min-h-screen bg-background text-foreground py-6 px-4">
       <div className="max-w-7xl mx-auto">
@@ -165,107 +221,139 @@ export default function RegistrasiPage({ events }: { events: Event[] }) {
               ← Kembali ke pilihan event
             </Link>
             <h1 className="font-anton text-3xl mb-1 uppercase">{event?.nama}</h1>
-            <p className="text-sm text-muted-foreground">Pendaftaran Atlet ke Tim</p>
+            <p className="text-sm text-muted-foreground">
+              Pendaftaran Atlet — Tim: <span className="font-bold">{userName}</span>
+            </p>
           </div>
           <Button onClick={() => setSelectedEventId(null)} variant="outline">
             Pilih Event Lain
           </Button>
         </div>
 
-        {/* Referensi tim yang sudah ada */}
-        <div className="mb-8">
-          <h2 className="font-anton text-2xl mb-4 uppercase">Tim Tersedia</h2>
-          {loading ? (
-            <div className="p-8 text-center text-muted-foreground">Memuat...</div>
-          ) : teams.length === 0 ? (
-            <div className="border border-border rounded-lg p-8 text-center text-muted-foreground">
-              Belum ada tim terdaftar untuk event ini.
-            </div>
-          ) : (
-            <div className="grid gap-3 md:grid-cols-3">
-              {teams.map((t) => (
-                <div
-                  key={t.id}
-                  className="border border-border rounded-lg p-4 flex flex-col items-center text-center hover:bg-muted/50 transition-colors"
-                >
-                  <h3 className="font-anton text-lg mb-1 font-bold">{t.nama}</h3>
-                  <p className="text-xs text-muted-foreground">{t.asal ?? '-'}</p>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* Form tambah atlet */}
+        {/* Form Daftarkan Atlit Individu */}
         <div className="border border-border rounded-lg p-6 mb-8">
-          <h2 className="font-anton text-2xl mb-6 uppercase">Tambah Atlet Baru</h2>
+          <h2 className="font-anton text-2xl mb-6 uppercase">Daftarkan Atlit Individu</h2>
           {formError && (
             <div className="mb-4 p-3 rounded bg-destructive/10 text-destructive text-sm border border-destructive/20">
               {formError}
             </div>
           )}
-          <form onSubmit={handleAddParticipant} className="grid gap-4 md:grid-cols-4 items-end">
-            <div className="col-span-4 md:col-span-2">
-              <Label htmlFor="team_id">Pilih Tim</Label>
-              <select
-                id="team_id"
-                name="team_id"
-                required
-                className="w-full px-3 py-2 bg-background border border-input rounded text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-              >
-                <option value="">Pilih tim...</option>
-                {teams.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.nama}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="col-span-4 md:col-span-1">
+          <form onSubmit={handleAddIndividual} className="space-y-4">
+            <div>
               <Label htmlFor="nama">Nama Atlet</Label>
               <Input id="nama" name="nama" required placeholder="Contoh: Ahmad Fikri" />
             </div>
-            <div className="col-span-4 md:col-span-1">
-              <Label htmlFor="tahun_lahir">Tahun Lahir</Label>
-              <Input id="tahun_lahir" name="tahun_lahir" type="number" placeholder="1997" />
-            </div>
-            <div className="col-span-4 md:col-span-1">
-              <Label htmlFor="gender">Jenis Kelamin</Label>
-              <select
-                id="gender"
-                name="gender"
-                className="w-full px-3 py-2 bg-background border border-input rounded text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-              >
-                <option value="">Pilih...</option>
-                <option value="putra">Putra</option>
-                <option value="putri">Putri</option>
-              </select>
-            </div>
-            <div className="col-span-4 md:col-span-1">
-              <Label htmlFor="kategori_id">Nomor Acara</Label>
-              <select
-                id="kategori_id"
-                name="kategori_id"
-                required
-                className="w-full px-3 py-2 bg-background border border-input rounded text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-              >
-                <option value="">Pilih nomor acara...</option>
+
+            <div>
+              <Label>Nomor Acara (bisa pilih lebih dari satu)</Label>
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-2 mt-2">
                 {categories.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    Acara {c.nomor_acara} — {c.gaya} {c.jenis_kelamin} ({c.sesi})
-                  </option>
+                  <label key={c.id} className="flex items-center gap-2 text-sm cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={selectedCategories.includes(c.id)}
+                      onChange={() => handleCategoryToggle(c.id)}
+                      className="rounded border-input"
+                    />
+                    <span>
+                      Acara {c.nomor_acara} — {c.gaya} {c.jenis_kelamin} ({c.sesi})
+                    </span>
+                  </label>
                 ))}
-              </select>
+              </div>
             </div>
-            <div className="col-span-4">
-              <button
-                type="submit"
-                disabled={formLoading}
-                className="w-full px-4 py-2 bg-helix-bg text-helix-bg rounded hover:bg-helix-bg/90 disabled:opacity-50 text-sm font-bold tracking-[0.02em] uppercase"
-              >
-                {formLoading ? 'Mendaftarkan...' : 'Daftarkan Atlet'}
-              </button>
+
+            <button
+              type="submit"
+              disabled={formLoading}
+              className="w-full px-4 py-2 bg-helix-bg text-helix-fg rounded hover:bg-helix-bg/90 disabled:opacity-50 text-sm font-bold tracking-[0.02em] uppercase"
+            >
+              {formLoading ? 'Mendaftarkan...' : 'Daftarkan Atlit Individu'}
+            </button>
+          </form>
+        </div>
+
+        {/* Form Daftarkan Tim Estafet */}
+        <div className="border border-border rounded-lg p-6 mb-8">
+          <h2 className="font-anton text-2xl mb-6 uppercase">Daftarkan Tim Estafet</h2>
+          {estafetError && (
+            <div className="mb-4 p-3 rounded bg-destructive/10 text-destructive text-sm border border-destructive/20">
+              {estafetError}
             </div>
+          )}
+          <form onSubmit={handleAddEstafet} className="space-y-4">
+            <div className="grid gap-4 md:grid-cols-2">
+              <div>
+                <Label htmlFor="estafet_team">Tim</Label>
+                <select
+                  id="estafet_team"
+                  value={estafetTeam}
+                  onChange={(e) => setEstafetTeam(e.target.value)}
+                  required
+                  className="w-full px-3 py-2 bg-background border border-input rounded text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+                >
+                  <option value="">Pilih tim...</option>
+                  {Array.from({ length: 26 }, (_, i) => String.fromCharCode(65 + i)).map((letter) => (
+                    <option key={letter} value={`Tim ${letter}`}>
+                      Tim {letter}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <Label htmlFor="estafet_category">Nomor Acara (Estafet)</Label>
+                <select
+                  id="estafet_category"
+                  value={estafetCategory}
+                  onChange={(e) => setEstafetCategory(e.target.value)}
+                  required
+                  className="w-full px-3 py-2 bg-background border border-input rounded text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+                >
+                  <option value="">Pilih nomor acara...</option>
+                  {categories
+                    .filter((c) => c.gaya.toLowerCase().includes('estafet') || c.gaya.toLowerCase().includes('relay'))
+                    .map((c) => (
+                      <option key={c.id} value={c.id}>
+                        Acara {c.nomor_acara} — {c.gaya} {c.jenis_kelamin} ({c.sesi})
+                      </option>
+                    ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="grid gap-4 md:grid-cols-4">
+              {[0, 1, 2, 3].map((i) => (
+                <div key={i}>
+                  <Label htmlFor={`athlete_${i}`}>Atlet {i + 1}</Label>
+                  <select
+                    id={`athlete_${i}`}
+                    value={estafetAthletes[i]}
+                    onChange={(e) => {
+                      const newAthletes = [...estafetAthletes]
+                      newAthletes[i] = e.target.value
+                      setEstafetAthletes(newAthletes)
+                    }}
+                    required
+                    className="w-full px-3 py-2 bg-background border border-input rounded text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+                  >
+                    <option value="">Pilih atlet...</option>
+                    {myAthletes.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.nama}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              ))}
+            </div>
+
+            <button
+              type="submit"
+              disabled={estafetLoading}
+              className="w-full px-4 py-2 bg-helix-bg text-helix-fg rounded hover:bg-helix-bg/90 disabled:opacity-50 text-sm font-bold tracking-[0.02em] uppercase"
+            >
+              {estafetLoading ? 'Mendaftarkan...' : 'Daftarkan Tim Estafet'}
+            </button>
           </form>
         </div>
 
@@ -278,16 +366,13 @@ export default function RegistrasiPage({ events }: { events: Event[] }) {
                 <tr>
                   <th className="p-3 border border-border text-xs uppercase">Nama</th>
                   <th className="p-3 border border-border text-xs uppercase">Tim</th>
-                  <th className="p-3 border border-border text-xs uppercase">Tgl Lahir</th>
-                  <th className="p-3 border border-border text-xs uppercase">Jenis Kelamin</th>
                   <th className="p-3 border border-border text-xs uppercase">Nomor Acara</th>
-                  <th className="p-3 border border-border text-xs uppercase text-right">Aksi</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
                 {participants.length === 0 ? (
                   <tr>
-                    <td className="p-4 text-center text-muted-foreground italic" colSpan={6}>
+                    <td className="p-4 text-center text-muted-foreground italic" colSpan={3}>
                       Belum ada atlet terdaftar.
                     </td>
                   </tr>
@@ -298,15 +383,8 @@ export default function RegistrasiPage({ events }: { events: Event[] }) {
                       <tr key={p.id} className="hover:bg-muted/50 transition-colors">
                         <td className="p-3 border border-border font-medium">{p.nama}</td>
                         <td className="p-3 border border-border text-muted-foreground">{p.team_nama ?? '-'}</td>
-                        <td className="p-3 border border-border text-muted-foreground">{p.tahun_lahir ?? '-'}</td>
-                        <td className="p-3 border border-border capitalize text-muted-foreground">{p.gender ?? '-'}</td>
                         <td className="p-3 border border-border text-sm">
-                          {cat ? `Acara ${cat.nomor_acara}` : '-'}
-                        </td>
-                        <td className="p-3 border border-border text-right">
-                          <Button variant="outline" size="sm" onClick={() => alert('Edit belum tersedia')}>
-                            Edit
-                          </Button>
+                          {cat ? `Acara ${cat.nomor_acara} — ${cat.gaya}` : '-'}
                         </td>
                       </tr>
                     )
