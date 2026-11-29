@@ -31,11 +31,12 @@ export default async function EventDetailPage({
     .eq('event_id', params.id)
     .order('urutan', { ascending: true })
 
-  const participantsByCategory: Record<string, Array<{ id: string; nama: string; atlet_id: string | null; tempat_lahir: string | null; tanggal_lahir: string | null; tahun_lahir: number | null; gender: string | null; team_nama: string | null }>> = {}
+  // Fetch participants with catatan_waktu_prestasi for Buku Acara
+  const participantsByCategory: Record<string, Array<{ id: string; nama: string; atlet_id: string | null; tempat_lahir: string | null; tanggal_lahir: string | null; tahun_lahir: number | null; gender: string | null; team_nama: string | null; catatan_waktu_prestasi: string | null }>> = {}
   for (const cat of categories ?? []) {
     const { data: participants } = await supabase
       .from('participants')
-      .select('id, nama, atlet_id, tempat_lahir, tanggal_lahir, tahun_lahir, gender, teams(nama)')
+      .select('id, nama, atlet_id, tempat_lahir, tanggal_lahir, tahun_lahir, gender, catatan_waktu_prestasi, teams(nama)')
       .eq('event_category_id', cat.id)
       .order('nama', { ascending: true })
 
@@ -48,6 +49,7 @@ export default async function EventDetailPage({
       tahun_lahir: p.tahun_lahir ?? null,
       gender: p.gender ?? null,
       team_nama: p?.teams?.nama ?? null,
+      catatan_waktu_prestasi: p.catatan_waktu_prestasi ?? null,
     }))
   }
 

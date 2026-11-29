@@ -40,7 +40,7 @@ export async function POST(req: Request) {
   if ('error' in auth) return auth.error
 
   const body = await req.json()
-  const { nama, tim, tempat_lahir, tanggal_lahir, gender, event_id, kategori_id, team_id, atlet_id } = body
+  const { nama, tim, tempat_lahir, tanggal_lahir, gender, event_id, kategori_id, team_id, atlet_id, catatan_waktu_prestasi } = body
 
   // Jika atlet_id dikirim, ambil data atlet dari database
   let resolvedNama = nama
@@ -123,6 +123,7 @@ export async function POST(req: Request) {
       gender: resolvedGender,
       atlet_id: atletId,
       event_category_id: kategori_id || null,
+      catatan_waktu_prestasi: catatan_waktu_prestasi || null,
     })
     .select()
     .single()

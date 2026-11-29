@@ -61,6 +61,7 @@ export default function RegistrasiPage({ events, userName }: { events: Event[]; 
   const [formError, setFormError] = useState<string | null>(null)
   const [formLoading, setFormLoading] = useState(false)
   const [selectedCategories, setSelectedCategories] = useState<string[]>([])
+  const [catatanWaktu, setCatatanWaktu] = useState<Record<string, string>>({})
 
   // Form estafet
   const [estafetError, setEstafetError] = useState<string | null>(null)
@@ -139,6 +140,7 @@ export default function RegistrasiPage({ events, userName }: { events: Event[]; 
     try {
       // Daftarkan atlet untuk setiap kategori yang dicentang
       for (const catId of selectedCategories) {
+        const waktu = catatanWaktu[catId] ? catatanWaktu[catId].replace(/,/g, ':') : null
         const res = await fetch('/api/registrasi/participants', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -149,6 +151,7 @@ export default function RegistrasiPage({ events, userName }: { events: Event[]; 
             kategori_id: catId,
             team_id: athlete.team_id,
             atlet_id: athlete.id,
+            catatan_waktu_prestasi: waktu,
           }),
         })
         if (!res.ok) {
@@ -316,19 +319,30 @@ export default function RegistrasiPage({ events, userName }: { events: Event[]; 
 
             <div>
               <Label>Nomor Acara (bisa pilih lebih dari satu)</Label>
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-2 mt-2">
+              <div className="space-y-2 mt-2">
                 {categories.map((c) => (
-                  <label key={c.id} className="flex items-center gap-2 text-sm cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={selectedCategories.includes(c.id)}
-                      onChange={() => handleCategoryToggle(c.id)}
-                      className="rounded border-input"
-                    />
-                    <span>
-                      Acara {c.nomor_acara} — {c.gaya} {c.jenis_kelamin} ({c.sesi})
-                    </span>
-                  </label>
+                  <div key={c.id} className="flex items-center gap-2 text-sm">
+                    <label className="flex items-center gap-2 cursor-pointer flex-1">
+                      <input
+                        type="checkbox"
+                        checked={selectedCategories.includes(c.id)}
+                        onChange={() => handleCategoryToggle(c.id)}
+                        className="rounded border-input"
+                      />
+                      <span>
+                        Acara {c.nomor_acara} — {c.gaya} {c.jenis_kelamin} ({c.sesi})
+                      </span>
+                    </label>
+                    {selectedCategories.includes(c.id) && (
+                      <input
+                        type="text"
+                        placeholder="MM,SS,cc"
+                        value={catatanWaktu[c.id] ?? ''}
+                        onChange={(e) => setCatatanWaktu((prev) => ({ ...prev, [c.id]: e.target.value }))}
+                        className="w-24 px-2 py-1 text-xs border border-input rounded font-mono text-center"
+                      />
+                    )}
+                  </div>
                 ))}
               </div>
             </div>
