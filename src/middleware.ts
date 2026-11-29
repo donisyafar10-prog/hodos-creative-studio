@@ -4,6 +4,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 const DOWNLOAD_ROLE_PREFIX = '/download'
 const ADMIN_ROUTE_PREFIX = '/admin'
 const REGISTRASI_ROUTE = '/registrasi'
+const OFFICIAL_ROUTE_PREFIX = '/official'
 const WASIT_ROUTE_PREFIX = '/wasit'
 const LOGIN_ROUTE = '/login'
 
@@ -91,6 +92,23 @@ export async function middleware(request: NextRequest) {
 
   // Registrasi - official, admin, super_admin
   if (pathname === REGISTRASI_ROUTE || pathname.startsWith('/registrasi/')) {
+    if (!user) {
+      return NextResponse.redirect(new URL(`${LOGIN_ROUTE}?callback=${pathname}`, request.url))
+    }
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('role')
+      .eq('id', user.id)
+      .single()
+    const role = profile?.role
+    if (!role || !['super_admin', 'admin', 'official'].includes(role)) {
+      return NextResponse.redirect(new URL(LOGIN_ROUTE, request.url))
+    }
+    return response
+  }
+
+  // Official routes - official, admin, super_admin (Panel Official: daftarkan atlet ke database tim)
+  if (pathname.startsWith(OFFICIAL_ROUTE_PREFIX)) {
     if (!user) {
       return NextResponse.redirect(new URL(`${LOGIN_ROUTE}?callback=${pathname}`, request.url))
     }
