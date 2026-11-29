@@ -57,8 +57,9 @@ export async function POST(req: Request) {
   // Generate unique atlet_id (HDS-XXXXX)
   const atletId = await generateAtletId()
 
-  // Tentukan team_id: cari/buat berdasarkan nama tim
-  // Untuk panel official (tanpa event_id), cari team global berdasarkan nama saja
+  // Tentukan team_id
+  // Untuk super_admin: team_id yang dikirim adalah profile ID dari akun official
+  // Cari team berdasarkan nama tim (timToUse) dan event_id (jika ada)
   let resolvedTeamId: string | null = team_id || null
   if (!resolvedTeamId && timToUse) {
     let teamQuery = supabase

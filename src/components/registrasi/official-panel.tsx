@@ -17,9 +17,10 @@ interface Participant {
   event_category_id: string | null
 }
 
-interface Team {
+interface OfficialAccount {
   id: string
-  nama: string
+  nama: string | null
+  email: string
 }
 
 interface UserProfile {
@@ -29,7 +30,7 @@ interface UserProfile {
 
 export default function OfficialPanel({ userName }: { userName: string }) {
   const [participants, setParticipants] = useState<Participant[]>([])
-  const [teams, setTeams] = useState<Team[]>([])
+  const [officialAccounts, setOfficialAccounts] = useState<OfficialAccount[]>([])
   const [loading, setLoading] = useState(false)
   const [userProfile, setUserProfile] = useState<UserProfile>({ role: null, nama: null })
 
@@ -56,11 +57,18 @@ export default function OfficialPanel({ userName }: { userName: string }) {
   const loadData = async () => {
     setLoading(true)
     try {
-      const teamsRes = await fetch('/api/registrasi/teams')
-      const teamsJson = await teamsRes.json()
-      setTeams(Array.isArray(teamsJson) ? teamsJson : [])
-      if (isSuperAdmin && Array.isArray(teamsJson) && teamsJson.length > 0) {
-        setSelectedTeam(teamsJson[0].id)
+      // Untuk super admin: ambil daftar akun official dari admin accounts API
+      if (isSuperAdmin) {
+        try {
+          const accRes = await fetch('/api/admin/accounts')
+          const accJson = await accRes.json()
+          const officials = (Array.isArray(accJson.profiles) ? accJson.profiles : [])
+            .filter((p: any) => p.role === 'official')
+          setOfficialAccounts(officials)
+          if (officials.length > 0) {
+            setSelectedTeam(officials[0].id)
+          }
+        } catch {}
       }
 
       const participantsRes = await fetch('/api/official/participants')
@@ -103,7 +111,7 @@ export default function OfficialPanel({ userName }: { userName: string }) {
     }
 
     const selectedTeamName = isSuperAdmin
-      ? (teams.find((t) => t.id === selectedTeam)?.nama ?? userName)
+      ? (officialAccounts.find((a) => a.id === selectedTeam)?.nama ?? officialAccounts.find((a) => a.id === selectedTeam)?.email ?? userName)
       : userName
 
     try {
@@ -113,7 +121,7 @@ export default function OfficialPanel({ userName }: { userName: string }) {
         body: JSON.stringify({
           nama,
           tim: selectedTeamName,
-          team_id: isSuperAdmin ? selectedTeam : null,
+          team_id: null,
           tempat_lahir: tempatLahir,
           tanggal_lahir: tanggalLahir,
           gender,
@@ -127,7 +135,7 @@ export default function OfficialPanel({ userName }: { userName: string }) {
       }
 
       const teamName = isSuperAdmin
-        ? (teams.find((t) => t.id === selectedTeam)?.nama ?? timToUse)
+        ? (officialAccounts.find((a) => a.id === selectedTeam)?.nama ?? timToUse)
         : userName
       setFormSuccess(`Atlet "${nama}" berhasil didaftarkan ke tim ${teamName}`)
       setNama('')
@@ -196,8 +204,8 @@ export default function OfficialPanel({ userName }: { userName: string }) {
                     className="w-full px-3 py-2 bg-background border border-input rounded text-sm focus:outline-none focus:ring-2 focus:ring-ring"
                   >
                     <option value="">Pilih tim...</option>
-                    {teams.map((t) => (
-                      <option key={t.id} value={t.id}>{t.nama}</option>
+                    {officialAccounts.map((a) => (
+                      <option key={a.id} value={a.id}>{a.nama ?? a.email}</option>
                     ))}
                   </select>
                 </div>
