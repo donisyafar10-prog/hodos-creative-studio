@@ -46,7 +46,7 @@ export function LoginForm() {
       } else if (data.role === 'admin') {
         window.location.href = '/admin/events'
       } else if (data.role === 'official') {
-        window.location.href = '/registrasi'
+        window.location.href = '/official'
       } else if (data.role === 'wasit') {
         window.location.href = '/wasit'
       } else {

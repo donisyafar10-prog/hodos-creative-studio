@@ -42,8 +42,8 @@ export async function POST(req: Request) {
   const body = await req.json()
   const { nama, tim, tempat_lahir, tanggal_lahir, gender, event_id, kategori_id, team_id } = body
 
-  if (!nama || !tempat_lahir || !tanggal_lahir || !gender || !event_id) {
-    return NextResponse.json({ error: 'Field wajib: nama, tempat_lahir, tanggal_lahir, gender, event' }, { status: 400 })
+  if (!nama || !tempat_lahir || !tanggal_lahir || !gender) {
+    return NextResponse.json({ error: 'Field wajib: nama, tempat_lahir, tanggal_lahir, gender' }, { status: 400 })
   }
 
   // Tentukan tim yang digunakan
@@ -54,25 +54,34 @@ export async function POST(req: Request) {
   }
   // super_admin: bisa pakai tim dari request (tim parameter)
 
-  // Generate unique atlet_id (HSD-XXXXX)
+  // Generate unique atlet_id (HDS-XXXXX)
   const atletId = await generateAtletId()
 
   // Tentukan team_id: cari/buat berdasarkan nama tim
+  // Untuk panel official (tanpa event_id), cari team global berdasarkan nama saja
   let resolvedTeamId: string | null = team_id || null
   if (!resolvedTeamId && timToUse) {
-    const { data: existingTeam } = await supabase
+    let teamQuery = supabase
       .from('teams')
       .select('id')
       .eq('nama', timToUse)
-      .eq('event_id', event_id)
-      .single()
+
+    if (event_id) {
+      teamQuery = teamQuery.eq('event_id', event_id)
+    }
+
+    const { data: existingTeam } = await teamQuery.single()
 
     if (existingTeam) {
       resolvedTeamId = existingTeam.id
     } else {
+      const insertData: any = { nama: timToUse }
+      if (event_id) {
+        insertData.event_id = event_id
+      }
       const { data: newTeam } = await supabase
         .from('teams')
-        .insert({ nama: timToUse, event_id })
+        .insert(insertData)
         .select('id')
         .single()
       resolvedTeamId = newTeam?.id ?? null
