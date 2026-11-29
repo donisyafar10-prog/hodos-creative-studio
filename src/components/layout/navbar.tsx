@@ -75,10 +75,14 @@ export default function Navbar() {
             {isLoggedIn && myRole && (
               <div className="relative">
                 <button
-                  onClick={() => router.push(myRole === 'wasit' ? '/wasit' : '/admin')}
+                  onClick={() => {
+                    if (myRole === 'wasit') router.push('/wasit')
+                    else if (myRole === 'official') router.push('/registrasi')
+                    else router.push('/admin')
+                  }}
                   className="font-[var(--font-inter-tight)] text-[13px] font-bold tracking-[0.02em] uppercase px-4 py-2 bg-helix-fg text-helix-bg rounded hover:bg-helix-fg/90 transition-colors"
                 >
-                  {myRole === 'wasit' ? 'Panel Wasit' : 'Panel Admin'}
+                  {myRole === 'wasit' ? 'Panel Wasit' : myRole === 'official' ? 'Panel Official' : 'Panel Admin'}
                 </button>
               </div>
             )}
