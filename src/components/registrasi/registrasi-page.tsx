@@ -134,6 +134,7 @@ export default function RegistrasiPage({ events, userName }: { events: Event[]; 
             event_id: selectedEventId,
             kategori_id: catId,
             team_id: athlete.team_id,
+            atlet_id: athlete.id,
           }),
         })
         if (!res.ok) {

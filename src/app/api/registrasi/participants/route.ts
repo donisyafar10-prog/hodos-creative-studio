@@ -40,9 +40,29 @@ export async function POST(req: Request) {
   if ('error' in auth) return auth.error
 
   const body = await req.json()
-  const { nama, tim, tempat_lahir, tanggal_lahir, gender, event_id, kategori_id, team_id } = body
+  const { nama, tim, tempat_lahir, tanggal_lahir, gender, event_id, kategori_id, team_id, atlet_id } = body
 
-  if (!nama || !tempat_lahir || !tanggal_lahir || !gender) {
+  // Jika atlet_id dikirim, ambil data atlet dari database
+  let resolvedNama = nama
+  let resolvedTempatLahir = tempat_lahir
+  let resolvedTanggalLahir = tanggal_lahir
+  let resolvedGender = gender
+
+  if (atlet_id) {
+    const { data: existingAthlete } = await supabase
+      .from('participants')
+      .select('nama, tempat_lahir, tanggal_lahir, gender')
+      .eq('id', atlet_id)
+      .single()
+    if (existingAthlete) {
+      resolvedNama = existingAthlete.nama
+      resolvedTempatLahir = existingAthlete.tempat_lahir
+      resolvedTanggalLahir = existingAthlete.tanggal_lahir
+      resolvedGender = existingAthlete.gender
+    }
+  }
+
+  if (!resolvedNama || !resolvedTempatLahir || !resolvedTanggalLahir || !resolvedGender) {
     return NextResponse.json({ error: 'Field wajib: nama, tempat_lahir, tanggal_lahir, gender' }, { status: 400 })
   }
 
@@ -96,11 +116,11 @@ export async function POST(req: Request) {
   const { data: participant, error } = await supabase
     .from('participants')
     .insert({
-      nama,
+      nama: resolvedNama,
       team_id: resolvedTeamId,
-      tempat_lahir,
-      tanggal_lahir,
-      gender,
+      tempat_lahir: resolvedTempatLahir,
+      tanggal_lahir: resolvedTanggalLahir,
+      gender: resolvedGender,
       atlet_id: atletId,
       event_category_id: kategori_id || null,
     })
