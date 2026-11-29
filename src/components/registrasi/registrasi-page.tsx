@@ -229,8 +229,9 @@ export default function RegistrasiPage({ events, userName }: { events: Event[]; 
     )
   }
 
-  // Atlet yang sudah terdaftar oleh tim ini (untuk dropdown estafet)
-  const myAthletes = participants.filter((p) => p.team_nama === userName)
+  // Atlet yang sudah terdaftar oleh tim ini di database tim (untuk dropdown estafet)
+  // Gunakan athletes dari /api/official/participants yang berisi semua atlet tim ini
+  const myAthletes = athletes.filter((a) => a.team_nama === userName)
 
   return (
     <div className="min-h-screen bg-background text-foreground py-6 px-4">
@@ -326,9 +327,9 @@ export default function RegistrasiPage({ events, userName }: { events: Event[]; 
                   className="w-full px-3 py-2 bg-background border border-input rounded text-sm focus:outline-none focus:ring-2 focus:ring-ring"
                 >
                   <option value="">Pilih tim...</option>
-                  {Array.from({ length: 26 }, (_, i) => String.fromCharCode(65 + i)).map((letter) => (
-                    <option key={letter} value={`Tim ${letter}`}>
-                      Tim {letter}
+                  {teams.map((t) => (
+                    <option key={t.id} value={t.nama}>
+                      {t.nama}
                     </option>
                   ))}
                 </select>
