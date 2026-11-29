@@ -1,4 +1,4 @@
-import RegistrasiPage from '@/components/registrasi/registrasi-page'
+import OfficialPanel from '@/components/registrasi/official-panel'
 import { createServerClient } from '@/lib/supabase/server'
 import { requireRole } from '@/lib/auth'
 import { cookies } from 'next/headers'
@@ -35,5 +35,5 @@ export default async function RegistrasiPageWrapper() {
     .in('status', ['published', 'ongoing'])
     .order('tanggal', { ascending: true })
 
-  return <RegistrasiPage events={events ?? []} userName={profile?.nama ?? 'Tim'} />
+  return <OfficialPanel events={events ?? []} userName={profile?.nama ?? 'Tim'} />
 }

@@ -64,18 +64,22 @@ export async function GET(
 
   const { data: teams } = await supabase.from('teams').select('id, nama').eq('event_id', eventId)
 
-  const participantsByCategory = new Map<string, Array<{ id: string; nama: string; tahun_lahir: number | null; team_nama: string | null }>>()
+  const participantsByCategory = new Map<string, Array<{ id: string; nama: string; atlet_id: string | null; tempat_lahir: string | null; tanggal_lahir: string | null; tahun_lahir: number | null; gender: string | null; team_nama: string | null }>>()
   for (const cat of categories ?? []) {
     const { data: participants } = await supabase
       .from('participants')
-      .select('id, nama, tahun_lahir, team_id, teams(nama)')
+      .select('id, nama, atlet_id, tempat_lahir, tanggal_lahir, tahun_lahir, gender, team_id, teams(nama)')
       .eq('event_category_id', cat.id)
       .order('nama', { ascending: true })
-    participantsByCategory.set(cat.id, (participants ?? []).map((p) => ({
+    participantsByCategory.set(cat.id, (participants ?? []).map((p: any) => ({
       id: p.id,
       nama: p.nama,
-      tahun_lahir: (p as any)?.tahun_lahir ?? null,
-      team_nama: (p as any)?.teams?.nama ?? null,
+      atlet_id: p.atlet_id ?? null,
+      tempat_lahir: p.tempat_lahir ?? null,
+      tanggal_lahir: p.tanggal_lahir ?? null,
+      tahun_lahir: p.tahun_lahir ?? null,
+      gender: p.gender ?? null,
+      team_nama: p?.teams?.nama ?? null,
     })))
   }
 

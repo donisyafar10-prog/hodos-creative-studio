@@ -1,0 +1,56 @@
+- generic [active] [ref=f22e1]:
+  - generic [ref=f22e2]:
+    - navigation [ref=f22e3]:
+      - generic [ref=f22e5]:
+        - generic [ref=f22e6]:
+          - button "Toggle sidebar" [ref=f22e7] [cursor=pointer]
+          - link "Hodos Creative Studio" [ref=f22e10] [cursor=pointer]:
+            - /url: /
+        - generic [ref=f22e12]:
+          - link "Dashboard" [ref=f22e13] [cursor=pointer]:
+            - /url: /admin
+          - link "Events" [ref=f22e14] [cursor=pointer]:
+            - /url: /admin/events
+        - button "Logout" [ref=f22e16] [cursor=pointer]
+    - generic [ref=f22e17]:
+      - complementary [ref=f22e18]:
+        - generic [ref=f22e19]:
+          - link "Admin Panel" [ref=f22e21] [cursor=pointer]:
+            - /url: /
+          - navigation [ref=f22e22]:
+            - link "Dashboard" [ref=f22e24] [cursor=pointer]:
+              - /url: /admin
+            - link "Events" [ref=f22e26] [cursor=pointer]:
+              - /url: /admin/events
+          - paragraph [ref=f22e28]: Hodos Creative Studio
+      - main [ref=f22e29]:
+        - generic [ref=f22e31]:
+          - generic [ref=f22e32]:
+            - generic [ref=f22e33]:
+              - heading "Kelola Akun" [level=1] [ref=f22e34]
+              - paragraph [ref=f22e35]: Kelola akun admin, official/tim, dan wasit
+            - link "← Kembali ke Dashboard" [ref=f22e36] [cursor=pointer]:
+              - /url: /admin
+          - generic [ref=f22e37]:
+            - heading "Buat Akun Baru" [level=2] [ref=f22e38]
+            - generic [ref=f22e39]:
+              - generic [ref=f22e40]:
+                - generic [ref=f22e41]: Email
+                - textbox [ref=f22e42]
+              - generic [ref=f22e43]:
+                - generic [ref=f22e44]: Nama
+                - textbox [ref=f22e45]
+              - generic [ref=f22e46]:
+                - generic [ref=f22e47]: Password
+                - textbox [ref=f22e48]
+              - generic [ref=f22e49]:
+                - generic [ref=f22e50]: Role
+                - combobox [ref=f22e51]:
+                  - option "Official / Tim" [selected]
+                  - option "Wasit"
+              - button "Buat Akun" [ref=f22e53] [cursor=pointer]
+            - paragraph [ref=f22e54]: Admin hanya dapat membuat akun untuk Official/Tim dan Wasit.
+          - generic [ref=f22e55]:
+            - heading "Daftar Akun" [level=2] [ref=f22e57]
+            - generic [ref=f22e58]: Memuat...
+  - alert [ref=f22e59]

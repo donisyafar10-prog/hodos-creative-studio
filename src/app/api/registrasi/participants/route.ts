@@ -1,6 +1,7 @@
 import { createServerClient } from '@/lib/supabase/server'
 import { NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
+import { generateAtletId } from '@/lib/atlet-id'
 
 async function getAuthorizedProfile(supabase: any) {
   const { data: { user } } = await supabase.auth.getUser()
@@ -39,11 +40,14 @@ export async function POST(req: Request) {
   if ('error' in auth) return auth.error
 
   const body = await req.json()
-  const { nama, tim, tahun_lahir, gender, event_id, kategori_id, team_id } = body
+  const { nama, tim, tempat_lahir, tanggal_lahir, gender, event_id, kategori_id, team_id } = body
 
-  if (!nama || !event_id) {
-    return NextResponse.json({ error: 'Nama atlet dan event wajib diisi' }, { status: 400 })
+  if (!nama || !tempat_lahir || !tanggal_lahir || !gender || !event_id) {
+    return NextResponse.json({ error: 'Field wajib: nama, tempat_lahir, tanggal_lahir, gender, event' }, { status: 400 })
   }
+
+  // Generate unique atlet_id (HSD-XXXXX)
+  const atletId = await generateAtletId()
 
   // Tentukan team_id: dari team_id langsung, atau cari/buat berdasarkan nama tim
   let resolvedTeamId: string | null = team_id || null
@@ -72,8 +76,10 @@ export async function POST(req: Request) {
     .insert({
       nama,
       team_id: resolvedTeamId,
-      tahun_lahir: tahun_lahir ? Number(tahun_lahir) : null,
+      tempat_lahir,
+      tanggal_lahir,
       gender,
+      atlet_id: atletId,
       event_category_id: kategori_id || null,
     })
     .select()
@@ -122,7 +128,7 @@ export async function GET(req: Request) {
 
   let query = supabase
     .from('participants')
-    .select('id, nama, team_id, tahun_lahir, gender, event_category_id, teams(nama)')
+    .select('id, nama, atlet_id, tempat_lahir, tanggal_lahir, team_id, tahun_lahir, gender, event_category_id, teams(nama)')
     .order('nama', { ascending: true })
 
   if (categoryIds.length > 0) {
@@ -140,6 +146,9 @@ export async function GET(req: Request) {
   const result = (participants ?? []).map((p: any) => ({
     id: p.id,
     nama: p.nama,
+    atlet_id: p.atlet_id ?? null,
+    tempat_lahir: p.tempat_lahir ?? null,
+    tanggal_lahir: p.tanggal_lahir ?? null,
     team_nama: p?.teams?.nama ?? null,
     tahun_lahir: p.tahun_lahir ?? null,
     gender: p.gender ?? null,

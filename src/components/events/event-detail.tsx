@@ -20,7 +20,11 @@ interface Category {
 interface Participant {
   id: string
   nama: string
+  atlet_id: string | null
+  tempat_lahir: string | null
+  tanggal_lahir: string | null
   tahun_lahir: number | null
+  gender: string | null
   team_nama: string | null
 }
 
@@ -81,36 +85,47 @@ export default function EventDetail({
                     <table className="w-full text-left text-sm">
                       <thead className="bg-muted/50 border-b border-border">
                         <tr>
-                          <th className="p-3 text-xs font-medium text-muted-foreground uppercase w-12 text-center">No</th>
-                          <th className="p-3 text-xs font-medium text-muted-foreground uppercase">Nama Atlet</th>
-                          <th className="p-3 text-xs font-medium text-muted-foreground uppercase w-16 text-center">Ket</th>
-                          <th className="p-3 text-xs font-medium text-muted-foreground uppercase w-20 text-center">Lahir</th>
-                          <th className="p-3 text-xs font-medium text-muted-foreground uppercase">Nama Tim</th>
-                          <th className="p-3 text-xs font-medium text-muted-foreground uppercase w-20 text-center">Prestasi</th>
-                          <th className="p-3 text-xs font-medium text-muted-foreground uppercase w-20 text-center">Penyisihan</th>
-                          <th className="p-3 text-xs font-medium text-muted-foreground uppercase w-20 text-center">Akhir</th>
+                          <th className="p-2 text-xs font-medium text-muted-foreground uppercase text-center">ID</th>
+                          <th className="p-2 text-xs font-medium text-muted-foreground uppercase text-center">Pos</th>
+                          <th className="p-2 text-xs font-medium text-muted-foreground uppercase text-center">Lintasan</th>
+                          <th className="p-2 text-xs font-medium text-muted-foreground uppercase">Nama Atlet</th>
+                          <th className="p-2 text-xs font-medium text-muted-foreground uppercase text-center">Ket</th>
+                          <th className="p-2 text-xs font-medium text-muted-foreground uppercase text-center">Lahir</th>
+                          <th className="p-2 text-xs font-medium text-muted-foreground uppercase text-center">Groub</th>
+                          <th className="p-2 text-xs font-medium text-muted-foreground uppercase">Nama Tim</th>
+                          <th className="p-2 text-xs font-medium text-muted-foreground uppercase text-center">Prestasi</th>
+                          <th className="p-2 text-xs font-medium text-muted-foreground uppercase text-center">Penyisihan</th>
+                          <th className="p-2 text-xs font-medium text-muted-foreground uppercase text-center">Akhir</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-border">
                         {participants.length === 0 ? (
                           <tr>
-                            <td className="p-4 text-center text-muted-foreground italic" colSpan={8}>
+                            <td className="p-4 text-center text-muted-foreground italic" colSpan={11}>
                               Belum ada peserta terdaftar.
                             </td>
                           </tr>
                         ) : (
-                          participants.map((p, idx) => (
+                          participants.map((p, idx) => {
+                            const ket = p.gender === 'putra' ? 'P' : p.gender === 'putri' ? 'W' : '-'
+                            const lahir = p.tanggal_lahir
+                              ? new Date(p.tanggal_lahir).toLocaleDateString('id-ID')
+                              : (p.tempat_lahir ?? p.tahun_lahir ?? '-')
+                            return (
                             <tr key={p.id} className="hover:bg-muted/50 transition-colors">
-                              <td className="p-3 text-center">{idx + 1}</td>
-                              <td className="p-3 font-medium">{p.nama}</td>
-                              <td className="p-3 text-center text-muted-foreground">-</td>
-                              <td className="p-3 text-center">{p.tahun_lahir ?? '-'}</td>
-                              <td className="p-3">{p.team_nama ?? '-'}</td>
-                              <td className="p-3 text-center text-muted-foreground">-</td>
-                              <td className="p-3 text-center text-muted-foreground">-</td>
-                              <td className="p-3 text-center text-muted-foreground">-</td>
+                              <td className="p-2 text-center font-mono text-xs">{p.atlet_id ?? '-'}</td>
+                              <td className="p-2 text-center">{idx + 1}</td>
+                              <td className="p-2 text-center text-muted-foreground">-</td>
+                              <td className="p-2 font-medium">{p.nama}</td>
+                              <td className="p-2 text-center text-muted-foreground">{ket}</td>
+                              <td className="p-2 text-center">{lahir}</td>
+                              <td className="p-2 text-center text-muted-foreground">{p.gender === 'campuran' ? 'Camp.' : (p.gender || '-')}</td>
+                              <td className="p-2">{p.team_nama ?? '-'}</td>
+                              <td className="p-2 text-center text-muted-foreground">-</td>
+                              <td className="p-2 text-center text-muted-foreground">-</td>
+                              <td className="p-2 text-center text-muted-foreground">-</td>
                             </tr>
-                          ))
+                          )})
                         )}
                       </tbody>
                     </table>

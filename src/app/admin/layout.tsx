@@ -32,6 +32,7 @@ export default function AdminLayout({
   const navItems = [
     { href: '/admin', label: 'Dashboard' },
     { href: '/admin/events', label: 'Events' },
+    { href: '/admin/database', label: 'Database' },
   ]
 
   const accountItems = [

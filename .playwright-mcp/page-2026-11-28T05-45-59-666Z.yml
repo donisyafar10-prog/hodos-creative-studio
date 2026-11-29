@@ -1,0 +1,132 @@
+- generic [ref=f22e1]:
+  - generic [ref=f22e2]:
+    - navigation [ref=f22e3]:
+      - generic [ref=f22e5]:
+        - generic [ref=f22e6]:
+          - button "Toggle sidebar" [ref=f22e7] [cursor=pointer]
+          - link "Hodos Creative Studio" [ref=f22e10] [cursor=pointer]:
+            - /url: /
+        - generic [ref=f22e12]:
+          - link "Dashboard" [ref=f22e13] [cursor=pointer]:
+            - /url: /admin
+          - link "Events" [ref=f22e14] [cursor=pointer]:
+            - /url: /admin/events
+        - button "Logout" [ref=f22e16] [cursor=pointer]
+    - generic [ref=f22e17]:
+      - complementary [ref=f22e18]:
+        - generic [ref=f22e19]:
+          - link "Admin Panel" [ref=f22e21] [cursor=pointer]:
+            - /url: /
+          - navigation [ref=f22e22]:
+            - link "Dashboard" [ref=f22e24] [cursor=pointer]:
+              - /url: /admin
+            - link "Events" [ref=f22e26] [cursor=pointer]:
+              - /url: /admin/events
+            - generic [ref=f22e60]: Akun
+            - link "Kelola Akun" [ref=f22e62] [cursor=pointer]:
+              - /url: /admin/akun
+          - paragraph [ref=f22e28]: Hodos Creative Studio
+      - main [ref=f22e29]:
+        - generic [ref=f22e31]:
+          - generic [ref=f22e32]:
+            - generic [ref=f22e33]:
+              - heading "Kelola Akun" [level=1] [ref=f22e34]
+              - paragraph [ref=f22e35]: Kelola akun admin, official/tim, dan wasit
+            - link "← Kembali ke Dashboard" [ref=f22e36] [cursor=pointer]:
+              - /url: /admin
+          - generic [ref=f22e37]:
+            - heading "Buat Akun Baru" [level=2] [ref=f22e38]
+            - generic [ref=f22e39]:
+              - generic [ref=f22e40]:
+                - generic [ref=f22e41]: Email
+                - textbox [active] [ref=f22e42]
+              - generic [ref=f22e43]:
+                - generic [ref=f22e44]: Nama
+                - textbox [ref=f22e45]
+              - generic [ref=f22e46]:
+                - generic [ref=f22e47]: Password
+                - textbox [ref=f22e48]
+              - generic [ref=f22e49]:
+                - generic [ref=f22e50]: Role
+                - combobox [ref=f22e51]:
+                  - option "Super Admin"
+                  - option "Admin"
+                  - option "Official / Tim" [selected]
+                  - option "Wasit"
+              - button "Buat Akun" [ref=f22e53] [cursor=pointer]
+            - paragraph [ref=f22e54]: Super Admin dapat membuat akun untuk semua role.
+          - generic [ref=f22e55]:
+            - heading "Daftar Akun" [level=2] [ref=f22e57]
+            - table [ref=f22e63]:
+              - rowgroup [ref=f22e64]:
+                - row [ref=f22e65]:
+                  - columnheader "Email" [ref=f22e66]
+                  - columnheader "Nama" [ref=f22e67]
+                  - columnheader "Role" [ref=f22e68]
+                  - columnheader "Terdaftar sejak" [ref=f22e69]
+                  - columnheader "Aksi" [ref=f22e70]
+              - rowgroup [ref=f22e71]:
+                - row [ref=f22e72]:
+                  - cell "testverify01@gmail.com" [ref=f22e73]
+                  - cell "Test Verify" [ref=f22e74]
+                  - cell "official" [ref=f22e75]
+                  - cell "28/11/2026" [ref=f22e76]
+                  - cell [ref=f22e77]:
+                    - button "Hapus" [ref=f22e78] [cursor=pointer]
+                - row [ref=f22e79]:
+                  - cell "donisyafar329@gmail.com" [ref=f22e80]
+                  - cell "Aasyifa Putri Ramdhani" [ref=f22e81]
+                  - cell "wasit" [ref=f22e82]
+                  - cell "28/11/2026" [ref=f22e83]
+                  - cell [ref=f22e84]:
+                    - button "Hapus" [ref=f22e85] [cursor=pointer]
+                - row [ref=f22e86]:
+                  - cell "donisyafar789@gmail.com" [ref=f22e87]
+                  - cell "Arkana Putra Karaya" [ref=f22e88]
+                  - cell "official" [ref=f22e89]
+                  - cell "28/11/2026" [ref=f22e90]
+                  - cell [ref=f22e91]:
+                    - button "Hapus" [ref=f22e92] [cursor=pointer]
+                - row [ref=f22e93]:
+                  - cell "donisyafar3@gmail.com" [ref=f22e94]
+                  - cell "Arkana Putra Karaya" [ref=f22e95]
+                  - cell "official" [ref=f22e96]
+                  - cell "28/11/2026" [ref=f22e97]
+                  - cell [ref=f22e98]:
+                    - button "Hapus" [ref=f22e99] [cursor=pointer]
+                - row [ref=f22e100]:
+                  - cell "donisyafar1@gmail.com" [ref=f22e101]
+                  - cell "Ahmad Azhar" [ref=f22e102]
+                  - cell "official" [ref=f22e103]
+                  - cell "28/11/2026" [ref=f22e104]
+                  - cell [ref=f22e105]:
+                    - button "Hapus" [ref=f22e106] [cursor=pointer]
+                - row [ref=f22e107]:
+                  - cell "donisyafar7@gmail.com" [ref=f22e108]
+                  - cell "Admin" [ref=f22e109]
+                  - cell "admin" [ref=f22e110]
+                  - cell "28/11/2026" [ref=f22e111]
+                  - cell [ref=f22e112]:
+                    - button "Hapus" [ref=f22e113] [cursor=pointer]
+                - row [ref=f22e114]:
+                  - cell "donisyafar666@gmail.com" [ref=f22e115]
+                  - cell "Admin" [ref=f22e116]
+                  - cell "admin" [ref=f22e117]
+                  - cell "28/11/2026" [ref=f22e118]
+                  - cell [ref=f22e119]:
+                    - button "Hapus" [ref=f22e120] [cursor=pointer]
+                - row [ref=f22e121]:
+                  - cell "donisyafar9@gmail.com" [ref=f22e122]
+                  - cell "Ahmad Azhar" [ref=f22e123]
+                  - cell "super_admin" [ref=f22e124]
+                  - cell "28/11/2026" [ref=f22e125]
+                  - cell [ref=f22e126]:
+                    - button "Hapus" [ref=f22e127] [cursor=pointer]
+                - row [ref=f22e128]:
+                  - cell "donisyafar10@gmail.com" [ref=f22e129]
+                  - cell "Super Admin" [ref=f22e130]
+                  - cell "super_admin" [ref=f22e131]
+                  - cell "26/11/2026" [ref=f22e132]
+                  - cell [ref=f22e133]:
+                    - button "Hapus" [ref=f22e134] [cursor=pointer]
+  - alert [ref=f22e59]

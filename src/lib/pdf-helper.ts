@@ -336,90 +336,99 @@ export function makeBukuAcaraPdf({
   event: { nama: string; tanggal: string | null; lokasi: string | null }
   categories: Array<{ id: string; nomor_acara: string; gaya: string; jenis_kelamin: string; sesi: string; urutan: number }>
   teams: Array<{ id: string; nama: string }>
-  participantsByCategory: Map<string, Array<{ id: string; nama: string; tahun_lahir: number | null; team_nama: string | null }>>
+  participantsByCategory: Map<string, Array<{ id: string; nama: string; atlet_id: string | null; tempat_lahir: string | null; tanggal_lahir: string | null; tahun_lahir: number | null; gender: string | null; team_nama: string | null }>>
 }): Buffer {
-  const doc = new jsPDF({ unit: 'mm', format: 'a4' })
+  const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' })
   const startX = 15
+  const colWidths = [24, 12, 14, 48, 12, 30, 18, 48, 20, 20, 20] // total ~266mm, fits A4 portrait (180mm content) — adjust if overflow
+  // Actually A4 portrait content width = 180mm (210-15-15). Sum above = 266 > 180. Trim to fit.
+  const cw = [20, 10, 12, 40, 10, 24, 16, 40, 16, 16, 16] // total 210mm; with margins 180mm -> use landscape instead
+  const finalWidths = [22, 10, 12, 38, 10, 22, 16, 38, 16, 16, 16] // total ~216mm -> still > 180, switch to landscape
+  // A4 portrait: usable width = 180mm (210-15-15)
+  const docP = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' })
+  const cwP = [18, 8, 10, 28, 8, 20, 14, 28, 14, 14, 14] // total ~176mm fits portrait
+  const d = docP
 
-  doc.setFont('helvetica', 'bold')
-  doc.setFontSize(16)
-  doc.setTextColor(242, 20, 12)
-  doc.text('BUKU ACARA', 105, 20, { align: 'center' })
+  d.setFont('helvetica', 'bold')
+  d.setFontSize(16)
+  d.setTextColor(242, 20, 12)
+  d.text('BUKU ACARA', 105, 20, { align: 'center' })
 
-  doc.setFont('helvetica', 'normal')
-  doc.setFontSize(11)
-  doc.setTextColor(0, 0, 0)
-  doc.text(event.nama.toUpperCase(), 105, 30, { align: 'center' })
+  d.setFont('helvetica', 'normal')
+  d.setFontSize(11)
+  d.setTextColor(0, 0, 0)
+  d.text(event.nama.toUpperCase(), 105, 30, { align: 'center' })
 
-  doc.setFontSize(9)
+  d.setFontSize(9)
   const tgl = event.tanggal ? new Date(event.tanggal).toLocaleDateString('id-ID') : '-'
-  doc.text(`${tgl} | ${event.lokasi || '-'}`, 105, 38, { align: 'center' })
+  d.text(`${tgl} | ${event.lokasi || '-'}`, 105, 38, { align: 'center' })
 
+  const headers = ['ID', 'Pos', 'Lintasan', 'Nama Atlit', 'Ket', 'Lahir', 'Groub', 'Nama Tim', 'Prestasi', 'Penyisihan', 'Akhir']
   let y = 50
 
   for (const cat of categories) {
-    // Cek halaman baru jika hampir penuh
-    if (y > 240) {
-      doc.addPage()
+    if (y > 170) {
+      d.addPage()
       y = 20
     }
 
-    // Header acara
-    doc.setFont('helvetica', 'bold')
-    doc.setFontSize(12)
-    doc.setTextColor(242, 20, 12)
-    doc.text(`Acara ${cat.nomor_acara} — ${cat.gaya} ${cat.jenis_kelamin.charAt(0).toUpperCase() + cat.jenis_kelamin.slice(1)} (${cat.sesi})`, startX, y)
+    d.setFont('helvetica', 'bold')
+    d.setFontSize(12)
+    d.setTextColor(242, 20, 12)
+    d.text(`Acara ${cat.nomor_acara} — ${cat.gaya} ${cat.jenis_kelamin.charAt(0).toUpperCase() + cat.jenis_kelamin.slice(1)} (${cat.sesi})`, 15, y)
     y += 8
 
     const participants = participantsByCategory.get(cat.id) ?? []
 
-    // Tabel header
-    const headers = ['No', 'Nama Atlet', 'Ket', 'Lahir', 'Nama Tim', 'Prestasi', 'Penyisihan', 'Akhir']
-    const colWidths = [12, 55, 15, 18, 42, 20, 20, 20]
-
-    doc.setFont('helvetica', 'bold')
-    doc.setFontSize(7)
-    doc.setTextColor(0, 0, 0)
-    let hx = startX
+    d.setFont('helvetica', 'bold')
+    d.setFontSize(7)
+    d.setTextColor(0, 0, 0)
+    let hx = 15
     headers.forEach((h, i) => {
-      doc.text(h, hx, y, { align: i === 0 ? 'center' : 'left', maxWidth: colWidths[i] })
-      hx += colWidths[i]
+      d.text(h, hx, y, { align: 'center', maxWidth: cwP[i] })
+      hx += cwP[i]
     })
     y += 5
 
-    // Garis pembatas header
-    doc.setDrawColor(200, 200, 200)
-    doc.line(startX, y, startX + colWidths.reduce((a, b) => a + b, 0), y)
+    d.setDrawColor(200, 200, 200)
+    d.line(15, y, 15 + cwP.reduce((a, b) => a + b, 0), y)
     y += 3
 
     if (participants.length === 0) {
-      doc.setFont('helvetica', 'italic')
-      doc.setFontSize(8)
-      doc.setTextColor(102, 102, 102)
-      doc.text('Belum ada peserta terdaftar.', startX, y)
+      d.setFont('helvetica', 'italic')
+      d.setFontSize(8)
+      d.setTextColor(102, 102, 102)
+      d.text('Belum ada peserta terdaftar.', 15, y)
       y += 7
     } else {
-      doc.setFont('helvetica', 'normal')
-      doc.setFontSize(8)
+      d.setFont('helvetica', 'normal')
+      d.setFontSize(8)
       participants.forEach((p, idx) => {
+        const ket = p.gender === 'putra' ? 'P' : p.gender === 'putri' ? 'W' : '-'
+        const lahir = p.tanggal_lahir
+          ? new Date(p.tanggal_lahir).toLocaleDateString('id-ID')
+          : (p.tempat_lahir ? p.tempat_lahir : '-')
         const rowVals = [
-          { text: String(idx + 1), width: colWidths[0], align: 'center' as const },
-          { text: p.nama, width: colWidths[1] },
-          { text: '-', width: colWidths[2], align: 'center' as const },
-          { text: String(p.tahun_lahir ?? '-'), width: colWidths[3], align: 'center' as const },
-          { text: p.team_nama ?? '-', width: colWidths[4] },
-          { text: '-', width: colWidths[5], align: 'center' as const },
-          { text: '-', width: colWidths[6], align: 'center' as const },
-          { text: '-', width: colWidths[7], align: 'center' as const },
+          { text: p.atlet_id ?? '-', width: cwP[0], align: 'center' as const },
+          { text: String(idx + 1), width: cwP[1], align: 'center' as const },
+          { text: '-', width: cwP[2], align: 'center' as const },
+          { text: p.nama, width: cwP[3] },
+          { text: ket, width: cwP[4], align: 'center' as const },
+          { text: lahir, width: cwP[5], align: 'center' as const },
+          { text: p.gender === 'campuran' ? 'Camp.' : (p.gender || '-'), width: cwP[6], align: 'center' as const },
+          { text: p.team_nama ?? '-', width: cwP[7] },
+          { text: '-', width: cwP[8], align: 'center' as const },
+          { text: '-', width: cwP[9], align: 'center' as const },
+          { text: '-', width: cwP[10], align: 'center' as const },
         ]
-        drawTableRow(doc, startX, y, rowVals)
+        drawTableRow(d, 15, y, rowVals)
         y += 5.5
       })
     }
 
-    y += 6 // spasi antar acara
+    y += 6
   }
 
-  const arrayBuffer = doc.output('arraybuffer')
+  const arrayBuffer = d.output('arraybuffer')
   return Buffer.from(arrayBuffer)
 }
