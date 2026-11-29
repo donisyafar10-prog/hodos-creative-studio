@@ -73,17 +73,53 @@ export default function Navbar() {
 
           <div className="flex items-center gap-3">
             {isLoggedIn && myRole && (
-              <div className="relative">
-                <button
-                  onClick={() => {
-                    if (myRole === 'wasit') router.push('/wasit')
-                    else if (myRole === 'official') router.push('/official')
-                    else router.push('/admin')
-                  }}
-                  className="font-[var(--font-inter-tight)] text-[13px] font-bold tracking-[0.02em] uppercase px-4 py-2 bg-helix-fg text-helix-bg rounded hover:bg-helix-fg/90 transition-colors"
-                >
-                  {myRole === 'wasit' ? 'Panel Wasit' : myRole === 'official' ? 'Panel Official' : 'Panel Admin'}
-                </button>
+              <div className="flex items-center gap-2">
+                {myRole === 'super_admin' && (
+                  <>
+                    <button
+                      onClick={() => router.push('/admin')}
+                      className="font-[var(--font-inter-tight)] text-[13px] font-bold tracking-[0.02em] uppercase px-4 py-2 bg-helix-fg text-helix-bg rounded hover:bg-helix-fg/90 transition-colors"
+                    >
+                      Panel Admin
+                    </button>
+                    <button
+                      onClick={() => router.push('/official')}
+                      className="font-[var(--font-inter-tight)] text-[13px] font-bold tracking-[0.02em] uppercase px-4 py-2 bg-helix-fg text-helix-bg rounded hover:bg-helix-fg/90 transition-colors"
+                    >
+                      Panel Official
+                    </button>
+                    <button
+                      onClick={() => router.push('/wasit')}
+                      className="font-[var(--font-inter-tight)] text-[13px] font-bold tracking-[0.02em] uppercase px-4 py-2 bg-helix-fg text-helix-bg rounded hover:bg-helix-fg/90 transition-colors"
+                    >
+                      Panel Wasit
+                    </button>
+                  </>
+                )}
+                {myRole === 'admin' && (
+                  <button
+                    onClick={() => router.push('/admin')}
+                    className="font-[var(--font-inter-tight)] text-[13px] font-bold tracking-[0.02em] uppercase px-4 py-2 bg-helix-fg text-helix-bg rounded hover:bg-helix-fg/90 transition-colors"
+                  >
+                    Panel Admin
+                  </button>
+                )}
+                {myRole === 'official' && (
+                  <button
+                    onClick={() => router.push('/official')}
+                    className="font-[var(--font-inter-tight)] text-[13px] font-bold tracking-[0.02em] uppercase px-4 py-2 bg-helix-fg text-helix-bg rounded hover:bg-helix-fg/90 transition-colors"
+                  >
+                    Panel Official
+                  </button>
+                )}
+                {myRole === 'wasit' && (
+                  <button
+                    onClick={() => router.push('/wasit')}
+                    className="font-[var(--font-inter-tight)] text-[13px] font-bold tracking-[0.02em] uppercase px-4 py-2 bg-helix-fg text-helix-bg rounded hover:bg-helix-fg/90 transition-colors"
+                  >
+                    Panel Wasit
+                  </button>
+                )}
               </div>
             )}
             <button
