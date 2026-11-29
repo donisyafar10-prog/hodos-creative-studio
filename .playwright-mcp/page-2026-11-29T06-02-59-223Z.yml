@@ -1,0 +1,49 @@
+- generic [ref=f25e3]:
+  - generic [ref=f25e5]:
+    - link "← Kembali ke Beranda" [ref=f25e6] [cursor=pointer]:
+      - /url: /
+    - heading "Panel Official" [level=1] [ref=f25e7]
+    - paragraph [ref=f25e8]: "Profil Tim: (POSSI) Kendari"
+  - generic [ref=f25e9]:
+    - generic [ref=f25e10]:
+      - heading "Profil Tim" [level=2] [ref=f25e11]
+      - generic [ref=f25e12]:
+        - generic [ref=f25e13]:
+          - text: Nama Tim
+          - paragraph [ref=f25e14]: (POSSI) Kendari
+        - paragraph [ref=f25e15]: Profil tim ini terhubung dengan akun Official/Tim Anda. Data atlet yang didaftarkan akan masuk ke database tim ini (semua event).
+    - generic [ref=f25e16]:
+      - heading "Daftarkan Atlit" [level=2] [ref=f25e17]
+      - generic [ref=f25e18]:
+        - generic [ref=f25e19]:
+          - text: Nama Atlet
+          - textbox "Nama Atlet" [ref=f25e20]:
+            - /placeholder: "Contoh: Ahmad Fikri"
+        - generic [ref=f25e21]:
+          - text: Tempat Lahir
+          - textbox "Tempat Lahir" [ref=f25e22]:
+            - /placeholder: "Contoh: Kendari"
+        - generic [ref=f25e23]:
+          - text: Tanggal Lahir
+          - textbox "Tanggal Lahir" [ref=f25e24]
+        - generic [ref=f25e25]:
+          - text: Jenis Kelamin
+          - combobox "Jenis Kelamin" [ref=f25e26]:
+            - option "Pilih..." [selected]
+            - option "Putra"
+            - option "Putri"
+        - button "Daftarkan Atlit" [ref=f25e27]
+  - generic [ref=f25e28]:
+    - heading "Daftar Atlit Terdaftar" [level=2] [ref=f25e29]
+    - table [ref=f25e31]:
+      - rowgroup [ref=f25e32]:
+        - row [ref=f25e33]:
+          - columnheader "ID" [ref=f25e34]
+          - columnheader "Nama" [ref=f25e35]
+          - columnheader "Tim" [ref=f25e36]
+          - columnheader "Tempat Lahir" [ref=f25e37]
+          - columnheader "Tanggal Lahir" [ref=f25e38]
+          - columnheader "Gender" [ref=f25e39]
+      - rowgroup [ref=f25e40]:
+        - row [ref=f25e41]:
+          - cell "Belum ada atlet terdaftar." [ref=f25e42]

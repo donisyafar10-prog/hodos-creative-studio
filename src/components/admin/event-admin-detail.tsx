@@ -23,20 +23,21 @@ interface Category {
   urutan: number
 }
 
-interface Team {
+interface Category {
   id: string
-  nama: string
-  asal: string | null
+  nomor_acara: string
+  gaya: string
+  jenis_kelamin: string
+  sesi: string
+  urutan: number
 }
 
 export default function EventAdminDetail({
   event,
   categories,
-  teams,
 }: {
   event: Event
   categories: Category[]
-  teams: Team[]
 }) {
   const [status, setStatus] = useState(event.status)
   const [loading, setLoading] = useState(false)
@@ -123,27 +124,6 @@ export default function EventAdminDetail({
                   <div className="font-medium uppercase">Acara {cat.nomor_acara}: {cat.gaya} {cat.jenis_kelamin}</div>
                   <div className="text-sm text-muted-foreground">{cat.sesi}</div>
                 </Link>
-              ))}
-            </div>
-          )}
-        </section>
-
-        <section className="border border-border rounded-lg p-6">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="font-anton text-xl uppercase">Tim Terdaftar</h2>
-            <Link href={`/admin/events/${event.id}/teams/new`}>
-              <Button size="sm">+ Tambah Tim</Button>
-            </Link>
-          </div>
-          {teams.length === 0 ? (
-            <p className="text-sm text-muted-foreground text-center py-4">Belum ada tim terdaftar.</p>
-          ) : (
-            <div className="space-y-2 max-h-60 overflow-y-auto">
-              {teams.map((team) => (
-                <div key={team.id} className="p-3 border border-border rounded">
-                  <div className="font-medium">{team.nama}</div>
-                  {team.asal && <div className="text-sm text-muted-foreground">{team.asal}</div>}
-                </div>
               ))}
             </div>
           )}

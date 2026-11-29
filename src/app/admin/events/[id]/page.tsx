@@ -30,14 +30,9 @@ export default async function AdminEventDetailPage({
     .eq('event_id', params.id)
     .order('urutan', { ascending: true })
 
-  const { data: teams } = await supabase
-    .from('teams')
-    .select('*')
-    .eq('event_id', params.id)
-
   return (
     <div className="space-y-8">
-      <EventAdminDetail event={event} categories={categories ?? []} teams={teams ?? []} />
+      <EventAdminDetail event={event} categories={categories ?? []} />
     </div>
   )
 }
