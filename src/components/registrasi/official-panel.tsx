@@ -102,13 +102,18 @@ export default function OfficialPanel({ userName }: { userName: string }) {
       return
     }
 
+    const selectedTeamName = isSuperAdmin
+      ? (teams.find((t) => t.id === selectedTeam)?.nama ?? userName)
+      : userName
+
     try {
       const res = await fetch('/api/registrasi/participants', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           nama,
-          tim: timToUse,
+          tim: selectedTeamName,
+          team_id: isSuperAdmin ? selectedTeam : null,
           tempat_lahir: tempatLahir,
           tanggal_lahir: tanggalLahir,
           gender,
