@@ -73,6 +73,7 @@ export async function GET() {
     tanggal_lahir: p.tanggal_lahir ?? null,
     gender: p.gender ?? null,
     team_nama: p?.teams?.nama ?? null,
+    team_id: p?.team_id ?? null,
   }))
 
   return NextResponse.json(result)

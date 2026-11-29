@@ -25,7 +25,7 @@ export async function POST(req: Request) {
 
   const { data: profile } = await supabase
     .from('profiles')
-    .select('role')
+    .select('role, nama')
     .eq('id', user.id)
     .single()
 
@@ -36,14 +36,35 @@ export async function POST(req: Request) {
   const body = await req.json()
   const { nama, asal, event_id } = body
 
-  if (!nama || !event_id) {
-    return NextResponse.json({ error: 'Nama tim dan event wajib diisi' }, { status: 400 })
+  // Tentukan nama tim: super_admin pakai dari body, official/admin pakai nama profil
+  let timNama = profile.nama
+  if (profile.role === 'super_admin') {
+    if (!nama) {
+      return NextResponse.json({ error: 'Nama tim wajib diisi' }, { status: 400 })
+    }
+    timNama = nama
+  }
+
+  if (!event_id) {
+    return NextResponse.json({ error: 'Event wajib diisi' }, { status: 400 })
+  }
+
+  // Cek apakah tim sudah ada untuk event ini
+  const { data: existingTeam } = await supabase
+    .from('teams')
+    .select('id')
+    .eq('nama', timNama)
+    .eq('event_id', event_id)
+    .single()
+
+  if (existingTeam) {
+    return NextResponse.json({ error: 'Tim sudah terdaftar untuk event ini' }, { status: 400 })
   }
 
   const { data: team, error } = await supabase
     .from('teams')
     .insert({
-      nama,
+      nama: timNama,
       asal,
       event_id,
     })

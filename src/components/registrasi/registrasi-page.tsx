@@ -22,10 +22,20 @@ interface Team {
 interface Participant {
   id: string
   nama: string
+  atlet_id: string | null
   team_nama: string | null
+  team_id: string | null
   tahun_lahir: number | null
   gender: string | null
   event_category_id: string | null
+}
+
+interface Athlete {
+  id: string
+  nama: string
+  atlet_id: string | null
+  team_nama: string | null
+  team_id: string | null
 }
 
 interface Category {
@@ -40,8 +50,10 @@ export default function RegistrasiPage({ events, userName }: { events: Event[]; 
   const [selectedEventId, setSelectedEventId] = useState<string | null>(null)
   const [teams, setTeams] = useState<Team[]>([])
   const [participants, setParticipants] = useState<Participant[]>([])
+  const [athletes, setAthletes] = useState<Athlete[]>([])
   const [categories, setCategories] = useState<Category[]>([])
   const [loading, setLoading] = useState(false)
+  const [selectedAthleteId, setSelectedAthleteId] = useState('')
 
   // Form individu
   const [formError, setFormError] = useState<string | null>(null)
@@ -61,17 +73,20 @@ export default function RegistrasiPage({ events, userName }: { events: Event[]; 
     if (!selectedEventId) return
     setLoading(true)
     try {
-      const [teamsRes, participantsRes, categoriesRes] = await Promise.all([
+      const [teamsRes, participantsRes, categoriesRes, athletesRes] = await Promise.all([
         fetch(`/api/registrasi/teams?event_id=${selectedEventId}`),
         fetch(`/api/registrasi/participants?event_id=${selectedEventId}`),
         fetch(`/api/registrasi/categories?event_id=${selectedEventId}`),
+        fetch(`/api/official/participants`),
       ])
       const teamsJson = await teamsRes.json()
       const participantsJson = await participantsRes.json()
       const categoriesJson = await categoriesRes.json()
+      const athletesJson = await athletesRes.json()
       setTeams(Array.isArray(teamsJson) ? teamsJson : [])
       setParticipants(Array.isArray(participantsJson) ? participantsJson : [])
       setCategories(Array.isArray(categoriesJson) ? categoriesJson : [])
+      setAthletes(Array.isArray(athletesJson) ? athletesJson : [])
     } catch {
       // silently ignore
     } finally {
@@ -94,11 +109,15 @@ export default function RegistrasiPage({ events, userName }: { events: Event[]; 
     setFormError(null)
     setFormLoading(true)
 
-    const formData = new FormData(e.currentTarget)
-    const nama = formData.get('nama') as string
+    if (!selectedAthleteId || selectedCategories.length === 0) {
+      setFormError('Pilih atlet dan minimal 1 nomor acara wajib diisi.')
+      setFormLoading(false)
+      return
+    }
 
-    if (!nama || selectedCategories.length === 0) {
-      setFormError('Nama atlet dan minimal 1 nomor acara wajib diisi.')
+    const athlete = athletes.find((a) => a.id === selectedAthleteId)
+    if (!athlete) {
+      setFormError('Atlet tidak ditemukan.')
       setFormLoading(false)
       return
     }
@@ -110,10 +129,11 @@ export default function RegistrasiPage({ events, userName }: { events: Event[]; 
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            nama,
-            tim: userName,
+            nama: athlete.nama,
+            tim: athlete.team_nama ?? userName,
             event_id: selectedEventId,
             kategori_id: catId,
+            team_id: athlete.team_id,
           }),
         })
         if (!res.ok) {
@@ -124,7 +144,7 @@ export default function RegistrasiPage({ events, userName }: { events: Event[]; 
         }
       }
 
-      e.currentTarget.reset()
+      setSelectedAthleteId('')
       setSelectedCategories([])
       await loadData()
     } catch {
@@ -240,8 +260,21 @@ export default function RegistrasiPage({ events, userName }: { events: Event[]; 
           )}
           <form onSubmit={handleAddIndividual} className="space-y-4">
             <div>
-              <Label htmlFor="nama">Nama Atlet</Label>
-              <Input id="nama" name="nama" required placeholder="Contoh: Ahmad Fikri" />
+              <Label htmlFor="atlet">Nama Atlet</Label>
+              <select
+                id="atlet"
+                value={selectedAthleteId}
+                onChange={(e) => setSelectedAthleteId(e.target.value)}
+                required
+                className="w-full px-3 py-2 bg-background border border-input rounded text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+              >
+                <option value="">Pilih atlet...</option>
+                {athletes.map((a) => (
+                  <option key={a.id} value={a.id}>
+                    {a.nama} {a.atlet_id ? `(${a.atlet_id})` : ''} — {a.team_nama ?? '-'}
+                  </option>
+                ))}
+              </select>
             </div>
 
             <div>
