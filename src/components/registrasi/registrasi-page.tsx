@@ -327,9 +327,9 @@ export default function RegistrasiPage({ events, userName }: { events: Event[]; 
                   className="w-full px-3 py-2 bg-background border border-input rounded text-sm focus:outline-none focus:ring-2 focus:ring-ring"
                 >
                   <option value="">Pilih tim...</option>
-                  {teams.map((t) => (
-                    <option key={t.id} value={t.nama}>
-                      {t.nama}
+                  {Array.from({ length: 26 }, (_, i) => String.fromCharCode(65 + i)).map((letter) => (
+                    <option key={letter} value={`Tim ${letter}`}>
+                      Tim {letter}
                     </option>
                   ))}
                 </select>

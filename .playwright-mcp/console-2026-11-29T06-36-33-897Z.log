@@ -9,3 +9,14 @@
 [  477781ms] [LOG] [Fast Refresh] rebuilding @ webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/react-dev-overlay/app/hot-reloader-client.js:187
 [  477827ms] [LOG] [Fast Refresh] done in 47ms @ webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/react-dev-overlay/app/hot-reloader-client.js:44
 [  479780ms] [LOG] [Fast Refresh] done in 1999ms @ webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/react-dev-overlay/app/hot-reloader-client.js:44
+[  788871ms] [LOG] [Fast Refresh] rebuilding @ webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/react-dev-overlay/app/hot-reloader-client.js:187
+[  792759ms] [LOG] [Fast Refresh] rebuilding @ webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/react-dev-overlay/app/hot-reloader-client.js:187
+[  792787ms] [LOG] [Fast Refresh] done in 29ms @ webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/react-dev-overlay/app/hot-reloader-client.js:44
+[  795195ms] [LOG] [Fast Refresh] done in 2437ms @ webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/react-dev-overlay/app/hot-reloader-client.js:44
+[  796020ms] [LOG] [Fast Refresh] rebuilding @ webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/react-dev-overlay/app/hot-reloader-client.js:187
+[  798817ms] [LOG] [Fast Refresh] done in 2797ms @ webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/react-dev-overlay/app/hot-reloader-client.js:44
+[  800837ms] [ERROR] Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://localhost:3008/official?_rsc=1k94h:1
+[  807498ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:3008/_next/static/css/app/layout.css?v=1795934999294:1
+[  807514ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:3008/_next/static/chunks/main-app.js?v=1795934999294:1
+[  807534ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:3008/_next/static/chunks/app-pages-internals.js:1
+[  807535ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:3008/_next/static/chunks/app/official/page.js:1
