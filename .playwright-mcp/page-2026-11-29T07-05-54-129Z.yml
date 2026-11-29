@@ -1,0 +1,19 @@
+- generic [active] [ref=f38e1]:
+  - generic [ref=f38e3]:
+    - generic [ref=f38e4]:
+      - heading "Hodos Creative Studio" [level=1] [ref=f38e5]
+      - paragraph [ref=f38e6]: Masuk untuk mengelola event lomba renang & selam
+    - generic [ref=f38e7]:
+      - generic [ref=f38e8]:
+        - text: Email
+        - textbox "Email" [ref=f38e9]:
+          - /placeholder: nama@example.com
+      - generic [ref=f38e10]:
+        - text: Password
+        - textbox "Password" [ref=f38e11]:
+          - /placeholder: ••••••••
+      - button "Masuk" [ref=f38e12] [cursor=pointer]
+    - generic [ref=f38e13]: Belum punya akun? Hubungi Super Admin untuk membuat akun Admin.
+    - link "Kembali ke beranda" [ref=f38e15] [cursor=pointer]:
+      - /url: /
+  - alert [ref=f38e16]

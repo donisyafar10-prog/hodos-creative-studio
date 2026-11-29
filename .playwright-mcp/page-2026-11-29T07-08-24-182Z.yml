@@ -1,0 +1,99 @@
+- generic [active] [ref=f40e1]:
+  - generic [ref=f40e3]:
+    - generic [ref=f40e10]:
+      - generic [ref=f40e11]:
+        - link "← Kembali ke pilihan event" [ref=f40e12] [cursor=pointer]:
+          - /url: /registrasi
+        - heading "Selam" [level=1] [ref=f40e13]
+        - paragraph [ref=f40e14]: "Pendaftaran Atlet — Tim: (POSSI) Kendari"
+      - button "Pilih Event Lain" [ref=f40e15] [cursor=pointer]
+    - generic [ref=f40e5]:
+      - heading "Daftarkan Atlit Individu" [level=2] [ref=f40e16]
+      - generic [ref=f40e17]:
+        - generic [ref=f40e18]:
+          - text: Nama Atlet
+          - combobox "Nama Atlet" [ref=f40e19]:
+            - option "Pilih atlet..." [selected]
+            - option "dsfsdf (HDS-29292) — (POSSI) Kendari"
+        - generic [ref=f40e20]:
+          - text: Nomor Acara (bisa pilih lebih dari satu)
+          - generic [ref=f40e21]:
+            - generic [ref=f40e22] [cursor=pointer]:
+              - checkbox "Acara 101 — 50m Bifins putra (pagi)" [ref=f40e23]
+              - generic [ref=f40e24]: Acara 101 — 50m Bifins putra (pagi)
+            - generic [ref=f40e25] [cursor=pointer]:
+              - checkbox "Acara 102 — 50m Bifins putri (pagi)" [ref=f40e26]
+              - generic [ref=f40e27]: Acara 102 — 50m Bifins putri (pagi)
+        - button "Daftarkan Atlit Individu" [ref=f40e28] [cursor=pointer]
+    - generic [ref=f40e29]:
+      - heading "Daftarkan Tim Estafet" [level=2] [ref=f40e30]
+      - generic [ref=f40e31]:
+        - generic [ref=f40e32]:
+          - generic [ref=f40e33]:
+            - text: Tim
+            - combobox "Tim" [ref=f40e34]:
+              - option "Pilih tim..." [selected]
+              - option "Tim A"
+              - option "Tim B"
+              - option "Tim C"
+              - option "Tim D"
+              - option "Tim E"
+              - option "Tim F"
+              - option "Tim G"
+              - option "Tim H"
+              - option "Tim I"
+              - option "Tim J"
+              - option "Tim K"
+              - option "Tim L"
+              - option "Tim M"
+              - option "Tim N"
+              - option "Tim O"
+              - option "Tim P"
+              - option "Tim Q"
+              - option "Tim R"
+              - option "Tim S"
+              - option "Tim T"
+              - option "Tim U"
+              - option "Tim V"
+              - option "Tim W"
+              - option "Tim X"
+              - option "Tim Y"
+              - option "Tim Z"
+          - generic [ref=f40e35]:
+            - text: Nomor Acara (Estafet)
+            - combobox "Nomor Acara (Estafet)" [ref=f40e36]:
+              - option "Pilih nomor acara..." [selected]
+        - generic [ref=f40e37]:
+          - generic [ref=f40e38]:
+            - generic [ref=f40e39]: Atlet 1
+            - combobox "Atlet 1" [ref=f40e40]:
+              - option "Pilih atlet..." [selected]
+              - option "dsfsdf"
+          - generic [ref=f40e41]:
+            - generic [ref=f40e42]: Atlet 2
+            - combobox "Atlet 2" [ref=f40e43]:
+              - option "Pilih atlet..." [selected]
+              - option "dsfsdf"
+          - generic [ref=f40e44]:
+            - generic [ref=f40e45]: Atlet 3
+            - combobox "Atlet 3" [ref=f40e46]:
+              - option "Pilih atlet..." [selected]
+              - option "dsfsdf"
+          - generic [ref=f40e47]:
+            - generic [ref=f40e48]: Atlet 4
+            - combobox "Atlet 4" [ref=f40e49]:
+              - option "Pilih atlet..." [selected]
+              - option "dsfsdf"
+        - button "Daftarkan Tim Estafet" [ref=f40e50] [cursor=pointer]
+    - generic [ref=f40e51]:
+      - heading "Daftar Atlet Terdaftar" [level=2] [ref=f40e52]
+      - table [ref=f40e54]:
+        - rowgroup [ref=f40e55]:
+          - row [ref=f40e56]:
+            - columnheader "Nama" [ref=f40e57]
+            - columnheader "Tim" [ref=f40e58]
+            - columnheader "Nomor Acara" [ref=f40e59]
+        - rowgroup [ref=f40e60]:
+          - row [ref=f40e61]:
+            - cell "Belum ada atlet terdaftar." [ref=f40e62]
+  - alert [ref=f40e9]

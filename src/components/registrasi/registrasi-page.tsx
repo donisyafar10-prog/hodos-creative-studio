@@ -54,6 +54,8 @@ export default function RegistrasiPage({ events, userName }: { events: Event[]; 
   const [categories, setCategories] = useState<Category[]>([])
   const [loading, setLoading] = useState(false)
   const [selectedAthleteId, setSelectedAthleteId] = useState('')
+  const [userRole, setUserRole] = useState<string | null>(null)
+  const [selectedTeamFilter, setSelectedTeamFilter] = useState<string>('')
 
   // Form individu
   const [formError, setFormError] = useState<string | null>(null)
@@ -68,6 +70,14 @@ export default function RegistrasiPage({ events, userName }: { events: Event[]; 
   const [estafetCategory, setEstafetCategory] = useState('')
 
   const event = events.find((e) => e.id === selectedEventId)
+
+  const loadRole = async () => {
+    try {
+      const res = await fetch('/api/auth/role', { cache: 'no-store' })
+      const json = await res.json()
+      setUserRole(json.role ?? null)
+    } catch {}
+  }
 
   const loadData = async () => {
     if (!selectedEventId) return
@@ -93,6 +103,10 @@ export default function RegistrasiPage({ events, userName }: { events: Event[]; 
       setLoading(false)
     }
   }
+
+  useEffect(() => {
+    loadRole()
+  }, [])
 
   useEffect(() => {
     loadData()
@@ -261,6 +275,24 @@ export default function RegistrasiPage({ events, userName }: { events: Event[]; 
             </div>
           )}
           <form onSubmit={handleAddIndividual} className="space-y-4">
+            {userRole === 'super_admin' && (
+              <div>
+                <Label htmlFor="team_filter">Pilih Tim</Label>
+                <select
+                  id="team_filter"
+                  value={selectedTeamFilter}
+                  onChange={(e) => setSelectedTeamFilter(e.target.value)}
+                  className="w-full px-3 py-2 bg-background border border-input rounded text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+                >
+                  <option value="">Semua tim...</option>
+                  {Array.from(new Set(athletes.map((a) => a.team_nama).filter(Boolean))).map((teamName) => (
+                    <option key={teamName} value={teamName!}>
+                      {teamName}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
             <div>
               <Label htmlFor="atlet">Nama Atlet</Label>
               <select
@@ -271,7 +303,10 @@ export default function RegistrasiPage({ events, userName }: { events: Event[]; 
                 className="w-full px-3 py-2 bg-background border border-input rounded text-sm focus:outline-none focus:ring-2 focus:ring-ring"
               >
                 <option value="">Pilih atlet...</option>
-                {athletes.map((a) => (
+                {(selectedTeamFilter
+                  ? athletes.filter((a) => a.team_nama === selectedTeamFilter)
+                  : athletes
+                ).map((a) => (
                   <option key={a.id} value={a.id}>
                     {a.nama} {a.atlet_id ? `(${a.atlet_id})` : ''} — {a.team_nama ?? '-'}
                   </option>
