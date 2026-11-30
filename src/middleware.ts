@@ -54,7 +54,7 @@ export async function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname
 
   // Public routes that don't need auth
-  const isPublic = pathname === '/' || pathname === LOGIN_ROUTE || pathname.startsWith('/api/') || pathname.startsWith('/_next/') || pathname.startsWith('/download/')
+  const isPublic = pathname === '/' || pathname === LOGIN_ROUTE || pathname.startsWith('/api/') || pathname.startsWith('/_next/') || pathname.startsWith('/download/') || pathname.startsWith('/events')
 
   // Download routes - role gated
   if (pathname.startsWith(DOWNLOAD_ROLE_PREFIX)) {
