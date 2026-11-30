@@ -9,6 +9,7 @@ export default async function EventDetailPage({
   params: { id: string }
 }) {
   const supabase = createServerClient()
+  const adminSupabase = createAdminClient()
 
   const { data: event } = await supabase
     .from('events')
@@ -100,8 +101,6 @@ export default async function EventDetailPage({
 
       const { totalHeats, assignments } = assignHeatsAndLanes(participantsForAssignment)
 
-      const adminSupabase = createAdminClient()
-
       // Hapus heat_lanes dan heat lama jika sudah ada (regenerate)
       if (hasHeats && heats) {
         const heatIds = heats.map((h: any) => h.id)
@@ -146,7 +145,6 @@ export default async function EventDetailPage({
     const heatsWithLanes: any[] = []
 
     if (heatIds.length > 0) {
-      const adminSupabase = createAdminClient()
       const { data: lanes } = await adminSupabase
         .from('heat_lanes')
         .select('id, heat_id, nomor_lintasan, participant_id, waktu_prestasi, participants!inner(id, nama, atlet_id, tempat_lahir, tanggal_lahir, tahun_lahir, gender, catatan_waktu_prestasi, teams(nama))')
