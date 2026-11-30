@@ -150,51 +150,57 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: error.message }, { status: 500 })
   }
 
-  // Auto-generate heats when category has more than 8 participants and no heats exist yet
+  // Auto-generate / regenerate heats when category has more than 8 participants.
+  // Jika heat sudah ada, hapus dan buat ulang sehingga atlet baru ikut masuk ke Buku Acara.
   if (kategori_id) {
     try {
       const adminSupabase = createAdminClient()
 
-      const { data: existingHeats } = await adminSupabase
-        .from('heats')
-        .select('id')
+      const { data: catParticipants } = await adminSupabase
+        .from('participants')
+        .select('id, nama, catatan_waktu_prestasi')
         .eq('event_category_id', kategori_id)
 
-      if (!existingHeats || existingHeats.length === 0) {
-        const { data: catParticipants } = await adminSupabase
-          .from('participants')
-          .select('id, nama, catatan_waktu_prestasi')
+      if (catParticipants && catParticipants.length > 8) {
+        const { totalHeats, assignments } = assignHeatsAndLanes(
+          catParticipants.map((p) => ({
+            id: p.id,
+            nama: p.nama,
+            waktu_prestasi: p.catatan_waktu_prestasi ?? '',
+          }))
+        )
+
+        // Hapus heat dan heat_lanes lama jika sudah ada (regenerate)
+        const { data: existingHeats } = await adminSupabase
+          .from('heats')
+          .select('id')
           .eq('event_category_id', kategori_id)
 
-        if (catParticipants && catParticipants.length > 8) {
-          const { totalHeats, assignments } = assignHeatsAndLanes(
-            catParticipants.map((p) => ({
-              id: p.id,
-              nama: p.nama,
-              waktu_prestasi: p.catatan_waktu_prestasi ?? '',
+        if (existingHeats && existingHeats.length > 0) {
+          const heatIds = existingHeats.map((h) => h.id)
+          await adminSupabase.from('heat_lanes').delete().in('heat_id', heatIds)
+          await adminSupabase.from('heats').delete().in('id', heatIds)
+        }
+
+        const { data: newHeats } = await adminSupabase
+          .from('heats')
+          .insert(
+            Array.from({ length: totalHeats }, (_, i) => ({
+              event_category_id: kategori_id,
+              nomor_heat: i + 1,
             }))
           )
+          .select('id, nomor_heat')
 
-          const { data: newHeats } = await adminSupabase
-            .from('heats')
-            .insert(
-              Array.from({ length: totalHeats }, (_, i) => ({
-                event_category_id: kategori_id,
-                nomor_heat: i + 1,
-              }))
-            )
-            .select('id, nomor_heat')
-
-          if (newHeats) {
-            const heatIdByNumber = new Map(newHeats.map((h) => [h.nomor_heat, h.id]))
-            const laneInserts = assignments.map((a) => ({
-              heat_id: heatIdByNumber.get(a.heat)!,
-              nomor_lintasan: a.lane,
-              participant_id: a.participantId,
-              waktu_prestasi: null,
-            }))
-            await adminSupabase.from('heat_lanes').insert(laneInserts)
-          }
+        if (newHeats) {
+          const heatIdByNumber = new Map(newHeats.map((h) => [h.nomor_heat, h.id]))
+          const laneInserts = assignments.map((a) => ({
+            heat_id: heatIdByNumber.get(a.heat)!,
+            nomor_lintasan: a.lane,
+            participant_id: a.participantId,
+            waktu_prestasi: null,
+          }))
+          await adminSupabase.from('heat_lanes').insert(laneInserts)
         }
       }
     } catch (e) {
