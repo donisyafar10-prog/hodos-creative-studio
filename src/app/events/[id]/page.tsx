@@ -65,7 +65,9 @@ export default async function EventDetailPage({
       catatan_waktu_prestasi: p.catatan_waktu_prestasi ?? null,
     }))
 
-    // Heats & Lanes (auto-generate when participants > 8 and no heats exist)
+    // Heats & Lanes (auto-generate / regenerate when participants > 8).
+    // Heat dibentuk ulang jika belum ada heat sama sekali, atau jika heat lama
+    // belum mencakup semua peserta (atlet baru yang belum di-assign ke lintasan).
     let { data: heats } = await supabase
       .from('heats')
       .select('id, nomor_heat')
@@ -75,7 +77,21 @@ export default async function EventDetailPage({
     const participantsCount = sortedParticipants.length
     const hasHeats = (heats ?? []).length > 0
 
-    if (participantsCount > 8 && !hasHeats) {
+    // Cek berapa peserta yang sudah di-assign ke heat_lanes
+    let assignedCount = 0
+    if (hasHeats && heats) {
+      const heatIds = heats.map((h: any) => h.id)
+      const { data: existingLanes } = await supabase
+        .from('heat_lanes')
+        .select('participant_id')
+        .in('heat_id', heatIds)
+        .not('participant_id', 'is', null)
+      assignedCount = (existingLanes ?? []).length
+    }
+
+    const shouldRegenerate = participantsCount > 8 && (!hasHeats || assignedCount < participantsCount)
+
+    if (shouldRegenerate) {
       const participantsForAssignment = sortedParticipants.map((p: any) => ({
         id: p.id,
         nama: p.nama,
@@ -85,6 +101,13 @@ export default async function EventDetailPage({
       const { totalHeats, assignments } = assignHeatsAndLanes(participantsForAssignment)
 
       const adminSupabase = createAdminClient()
+
+      // Hapus heat_lanes dan heat lama jika sudah ada (regenerate)
+      if (hasHeats && heats) {
+        const heatIds = heats.map((h: any) => h.id)
+        await adminSupabase.from('heat_lanes').delete().in('heat_id', heatIds)
+        await adminSupabase.from('heats').delete().in('id', heatIds)
+      }
 
       const { data: newHeats, error: hError } = await adminSupabase
         .from('heats')
