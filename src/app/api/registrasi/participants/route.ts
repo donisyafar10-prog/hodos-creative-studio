@@ -1,4 +1,5 @@
 import { createServerClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/admin'
 import { NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
 import { generateAtletId } from '@/lib/atlet-id'
@@ -140,7 +141,7 @@ export async function POST(req: Request) {
       gender: resolvedGender,
       atlet_id: atletId,
       event_category_id: kategori_id || null,
-      catatan_waktu_prestasi: catatan_waktu_prestasi || null,
+      catatan_waktu_prestasi: catatan_waktu_prestasi ?? '99.99.99',
     })
     .select()
     .single()
@@ -152,13 +153,15 @@ export async function POST(req: Request) {
   // Auto-generate heats when category has more than 8 participants and no heats exist yet
   if (kategori_id) {
     try {
-      const { data: existingHeats } = await supabase
+      const adminSupabase = createAdminClient()
+
+      const { data: existingHeats } = await adminSupabase
         .from('heats')
         .select('id')
         .eq('event_category_id', kategori_id)
 
       if (!existingHeats || existingHeats.length === 0) {
-        const { data: catParticipants } = await supabase
+        const { data: catParticipants } = await adminSupabase
           .from('participants')
           .select('id, nama, catatan_waktu_prestasi')
           .eq('event_category_id', kategori_id)
@@ -172,7 +175,7 @@ export async function POST(req: Request) {
             }))
           )
 
-          const { data: newHeats } = await supabase
+          const { data: newHeats } = await adminSupabase
             .from('heats')
             .insert(
               Array.from({ length: totalHeats }, (_, i) => ({
@@ -190,7 +193,7 @@ export async function POST(req: Request) {
               participant_id: a.participantId,
               waktu_prestasi: null,
             }))
-            await supabase.from('heat_lanes').insert(laneInserts)
+            await adminSupabase.from('heat_lanes').insert(laneInserts)
           }
         }
       }
@@ -238,7 +241,7 @@ export async function GET(req: Request) {
 
   let query = supabase
     .from('participants')
-    .select('id, nama, atlet_id, tempat_lahir, tanggal_lahir, team_id, tahun_lahir, gender, event_category_id, teams(nama)')
+    .select('id, nama, atlet_id, tempat_lahir, tanggal_lahir, team_id, tahun_lahir, gender, event_category_id, catatan_waktu_prestasi, teams(nama)')
     .order('nama', { ascending: true })
 
   // Filter by team for non-super_admin
@@ -280,6 +283,7 @@ export async function GET(req: Request) {
     tahun_lahir: p.tahun_lahir ?? null,
     gender: p.gender ?? null,
     event_category_id: p.event_category_id,
+    catatan_waktu_prestasi: p.catatan_waktu_prestasi ?? null,
   }))
 
   return NextResponse.json(result)

@@ -28,6 +28,7 @@ interface Participant {
   tahun_lahir: number | null
   gender: string | null
   event_category_id: string | null
+  catatan_waktu_prestasi: string | null
 }
 
 interface Athlete {
@@ -457,6 +458,7 @@ export default function RegistrasiPage({ events, userName }: { events: Event[]; 
                   <th className="p-3 border border-border text-xs uppercase">Nama</th>
                   <th className="p-3 border border-border text-xs uppercase">Tim</th>
                   <th className="p-3 border border-border text-xs uppercase">Nomor Acara</th>
+                  <th className="p-3 border border-border text-xs uppercase">Waktu Prestasi</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -475,6 +477,9 @@ export default function RegistrasiPage({ events, userName }: { events: Event[]; 
                         <td className="p-3 border border-border text-muted-foreground">{p.team_nama ?? '-'}</td>
                         <td className="p-3 border border-border text-sm">
                           {cat ? `Acara ${cat.nomor_acara} — ${cat.gaya}` : '-'}
+                        </td>
+                        <td className="p-3 border border-border text-sm text-center font-mono text-xs">
+                          {p.catatan_waktu_prestasi ? p.catatan_waktu_prestasi === '99.99.99' ? '-' : p.catatan_waktu_prestasi : '-'}
                         </td>
                       </tr>
                     )
