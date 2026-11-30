@@ -146,7 +146,8 @@ export default async function EventDetailPage({
     const heatsWithLanes: any[] = []
 
     if (heatIds.length > 0) {
-      const { data: lanes } = await supabase
+      const adminSupabase = createAdminClient()
+      const { data: lanes } = await adminSupabase
         .from('heat_lanes')
         .select('id, heat_id, nomor_lintasan, participant_id, waktu_prestasi, participants!inner(id, nama, atlet_id, tempat_lahir, tanggal_lahir, tahun_lahir, gender, catatan_waktu_prestasi, teams(nama))')
         .in('heat_id', heatIds)
