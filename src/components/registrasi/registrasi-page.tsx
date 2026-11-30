@@ -36,6 +36,9 @@ interface Athlete {
   atlet_id: string | null
   team_nama: string | null
   team_id: string | null
+  tempat_lahir: string | null
+  tanggal_lahir: string | null
+  gender: string | null
 }
 
 interface Category {
@@ -130,7 +133,7 @@ export default function RegistrasiPage({ events, userName }: { events: Event[]; 
       return
     }
 
-    const athlete = athletes.find((a) => a.id === selectedAthleteId)
+    const athlete = athletes.find((a) => (a.atlet_id || a.id) === selectedAthleteId)
     if (!athlete) {
       setFormError('Atlet tidak ditemukan.')
       setFormLoading(false)
@@ -150,7 +153,10 @@ export default function RegistrasiPage({ events, userName }: { events: Event[]; 
             event_id: selectedEventId,
             kategori_id: catId,
             team_id: athlete.team_id,
-            atlet_id: athlete.id,
+            atlet_id: athlete.atlet_id || athlete.id,
+            tempat_lahir: athlete.tempat_lahir,
+            tanggal_lahir: athlete.tanggal_lahir,
+            gender: athlete.gender,
             catatan_waktu_prestasi: waktu,
           }),
         })
@@ -310,7 +316,7 @@ export default function RegistrasiPage({ events, userName }: { events: Event[]; 
                   ? athletes.filter((a) => a.team_nama === selectedTeamFilter)
                   : athletes
                 ).map((a) => (
-                  <option key={a.id} value={a.id}>
+                  <option key={a.atlet_id || a.id} value={a.atlet_id || a.id}>
                     {a.nama} {a.atlet_id ? `(${a.atlet_id})` : ''} — {a.team_nama ?? '-'}
                   </option>
                 ))}

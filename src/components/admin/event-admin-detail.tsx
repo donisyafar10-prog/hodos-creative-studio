@@ -23,15 +23,6 @@ interface Category {
   urutan: number
 }
 
-interface Category {
-  id: string
-  nomor_acara: string
-  gaya: string
-  jenis_kelamin: string
-  sesi: string
-  urutan: number
-}
-
 export default function EventAdminDetail({
   event,
   categories,
@@ -65,7 +56,7 @@ export default function EventAdminDetail({
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="font-anton text-4xl uppercase">{event.nama}</h1>
-          <p className="text-muted-foreground">
+          <p className="text-muted-foreground" suppressHydrationWarning>
             {event.tanggal ? format(new Date(event.tanggal), 'dd MMM yyyy') : '-'} &nbsp;|&nbsp;
             {event.lokasi || '-'}
           </p>
@@ -116,14 +107,14 @@ export default function EventAdminDetail({
           ) : (
             <div className="space-y-2">
               {categories.map((cat) => (
-                <Link
-                  key={cat.id}
-                  href={`/admin/events/${event.id}/categories/${cat.id}`}
-                  className="block p-3 border border-border rounded hover:bg-muted/50 transition-colors"
-                >
-                  <div className="font-medium uppercase">Acara {cat.nomor_acara}: {cat.gaya} {cat.jenis_kelamin}</div>
-                  <div className="text-sm text-muted-foreground">{cat.sesi}</div>
-                </Link>
+                <div key={cat.id} className="border border-border rounded p-3 hover:bg-muted/50 transition-colors">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <div className="font-medium uppercase">Acara {cat.nomor_acara}: {cat.gaya} {cat.jenis_kelamin}</div>
+                      <div className="text-sm text-muted-foreground">{cat.sesi}</div>
+                    </div>
+                  </div>
+                </div>
               ))}
             </div>
           )}

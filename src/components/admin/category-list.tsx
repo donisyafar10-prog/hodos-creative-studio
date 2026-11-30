@@ -42,7 +42,7 @@ export default function CategoryList({
               <td className="p-3 border border-border">{cat.urutan}</td>
               <td className="p-3 border border-border">
                 <div className="flex gap-2">
-                  <Link href={`/admin/events/${eventId}/categories/${cat.id}`}>
+                  <Link href={`/admin/events/${eventId}/heats?categoryId=${cat.id}`}>
                     <Button variant="outline" size="sm">Atur Heat</Button>
                   </Link>
                   <Link href={`/admin/events/${eventId}/categories/${cat.id}/participants`}>

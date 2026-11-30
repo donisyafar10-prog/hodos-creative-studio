@@ -331,12 +331,12 @@ export function makeBukuAcaraPdf({
   event,
   categories,
   teams,
-  participantsByCategory,
+  heatsByCategory,
 }: {
   event: { nama: string; tanggal: string | null; lokasi: string | null }
   categories: Array<{ id: string; nomor_acara: string; gaya: string; jenis_kelamin: string; sesi: string; urutan: number }>
   teams: Array<{ id: string; nama: string }>
-  participantsByCategory: Map<string, Array<{ id: string; nama: string; atlet_id: string | null; tempat_lahir: string | null; tanggal_lahir: string | null; tahun_lahir: number | null; gender: string | null; team_nama: string | null }>>
+  heatsByCategory: Map<string, Array<{ id: string; nomor_heat: number; lanes: Array<{ nomor_lintasan: number; participant_id: string | null; waktu_prestasi: string | null; participant?: { id: string; nama: string; atlet_id: string | null; tempat_lahir: string | null; tanggal_lahir: string | null; tahun_lahir: number | null; gender: string | null; team_nama: string | null } }> }>>
 }): Buffer {
   const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' })
   const startX = 15
@@ -378,52 +378,96 @@ export function makeBukuAcaraPdf({
     d.text(`Acara ${cat.nomor_acara} — ${cat.gaya} ${cat.jenis_kelamin.charAt(0).toUpperCase() + cat.jenis_kelamin.slice(1)} (${cat.sesi})`, 15, y)
     y += 8
 
-    const participants = participantsByCategory.get(cat.id) ?? []
+    const heats = heatsByCategory.get(cat.id) ?? []
 
-    d.setFont('helvetica', 'bold')
-    d.setFontSize(7)
-    d.setTextColor(0, 0, 0)
-    let hx = 15
-    headers.forEach((h, i) => {
-      d.text(h, hx, y, { align: 'center', maxWidth: cwP[i] })
-      hx += cwP[i]
-    })
-    y += 5
-
-    d.setDrawColor(200, 200, 200)
-    d.line(15, y, 15 + cwP.reduce((a, b) => a + b, 0), y)
-    y += 3
-
-    if (participants.length === 0) {
+    if (heats.length === 0) {
       d.setFont('helvetica', 'italic')
       d.setFontSize(8)
       d.setTextColor(102, 102, 102)
-      d.text('Belum ada peserta terdaftar.', 15, y)
+      d.text('Belum ada seri (heat) yang dibuat.', 15, y)
       y += 7
-    } else {
-      d.setFont('helvetica', 'normal')
-      d.setFontSize(8)
-      participants.forEach((p, idx) => {
-        const ket = p.gender === 'putra' ? 'P' : p.gender === 'putri' ? 'W' : '-'
-        const lahir = p.tanggal_lahir
-          ? new Date(p.tanggal_lahir).toLocaleDateString('id-ID')
-          : (p.tempat_lahir ? p.tempat_lahir : '-')
-        const rowVals = [
-          { text: p.atlet_id ?? '-', width: cwP[0], align: 'center' as const },
-          { text: String(idx + 1), width: cwP[1], align: 'center' as const },
-          { text: '-', width: cwP[2], align: 'center' as const },
-          { text: p.nama, width: cwP[3] },
-          { text: ket, width: cwP[4], align: 'center' as const },
-          { text: lahir, width: cwP[5], align: 'center' as const },
-          { text: p.gender === 'campuran' ? 'Camp.' : (p.gender || '-'), width: cwP[6], align: 'center' as const },
-          { text: p.team_nama ?? '-', width: cwP[7] },
-          { text: '-', width: cwP[8], align: 'center' as const },
-          { text: '-', width: cwP[9], align: 'center' as const },
-          { text: '-', width: cwP[10], align: 'center' as const },
-        ]
-        drawTableRow(d, 15, y, rowVals)
-        y += 5.5
+      y += 6
+      continue
+    }
+
+    for (const heat of heats) {
+      if (y > 170) {
+        d.addPage()
+        y = 20
+      }
+
+      d.setFont('helvetica', 'bold')
+      d.setFontSize(10)
+      d.setTextColor(0, 0, 0)
+      d.text(`Seri ${heat.nomor_heat}`, 15, y)
+      y += 6
+
+      d.setFont('helvetica', 'bold')
+      d.setFontSize(7)
+      let hx = 15
+      headers.forEach((h, i) => {
+        d.text(h, hx, y, { align: 'center', maxWidth: cwP[i] })
+        hx += cwP[i]
       })
+      y += 5
+
+      d.setDrawColor(200, 200, 200)
+      d.line(15, y, 15 + cwP.reduce((a, b) => a + b, 0), y)
+      y += 3
+
+      const lanes = heat.lanes ?? []
+      if (lanes.length === 0) {
+        d.setFont('helvetica', 'italic')
+        d.setFontSize(8)
+        d.setTextColor(102, 102, 102)
+        d.text('Belum ada lintasan.', 15, y)
+        y += 7
+      } else {
+        d.setFont('helvetica', 'normal')
+        d.setFontSize(8)
+        for (const lane of lanes) {
+          const p = lane.participant
+          if (!p) {
+            const rowVals = [
+              { text: '-', width: cwP[0], align: 'center' as const },
+              { text: '-', width: cwP[1], align: 'center' as const },
+              { text: String(lane.nomor_lintasan), width: cwP[2], align: 'center' as const },
+              { text: '— Kosong —', width: cwP[3] },
+              { text: '-', width: cwP[4], align: 'center' as const },
+              { text: '-', width: cwP[5], align: 'center' as const },
+              { text: '-', width: cwP[6], align: 'center' as const },
+              { text: '-', width: cwP[7] },
+              { text: lane.waktu_prestasi ?? '-', width: cwP[8], align: 'center' as const },
+              { text: '-', width: cwP[9], align: 'center' as const },
+              { text: '-', width: cwP[10], align: 'center' as const },
+            ]
+            drawTableRow(d, 15, y, rowVals)
+            y += 5.5
+            continue
+          }
+          const ket = p.gender === 'putra' ? 'P' : p.gender === 'putri' ? 'W' : '-'
+          const lahir = p.tanggal_lahir
+            ? new Date(p.tanggal_lahir).toLocaleDateString('id-ID')
+            : (p.tempat_lahir ? p.tempat_lahir : '-')
+          const rowVals = [
+            { text: p.atlet_id ?? '-', width: cwP[0], align: 'center' as const },
+            { text: '-', width: cwP[1], align: 'center' as const },
+            { text: String(lane.nomor_lintasan), width: cwP[2], align: 'center' as const },
+            { text: p.nama, width: cwP[3] },
+            { text: ket, width: cwP[4], align: 'center' as const },
+            { text: lahir, width: cwP[5], align: 'center' as const },
+            { text: p.gender === 'campuran' ? 'Camp.' : (p.gender || '-'), width: cwP[6], align: 'center' as const },
+            { text: p.team_nama ?? '-', width: cwP[7] },
+            { text: lane.waktu_prestasi ?? '-', width: cwP[8], align: 'center' as const },
+            { text: '-', width: cwP[9], align: 'center' as const },
+            { text: '-', width: cwP[10], align: 'center' as const },
+          ]
+          drawTableRow(d, 15, y, rowVals)
+          y += 5.5
+        }
+      }
+
+      y += 6
     }
 
     y += 6

@@ -43,7 +43,7 @@ export async function POST(req: Request) {
 
   const { data: participants, error: pError } = await supabase
     .from('participants')
-    .select('id, nama, waktu_prestasi')
+    .select('id, nama, catatan_waktu_prestasi')
     .eq('event_category_id', categoryId)
 
   if (pError) {
@@ -70,7 +70,7 @@ export async function POST(req: Request) {
     participants.map((p) => ({
       id: p.id,
       nama: p.nama,
-      waktu_prestasi: p.waktu_prestasi ?? '',
+      waktu_prestasi: p.catatan_waktu_prestasi ?? '',
     }))
   )
 

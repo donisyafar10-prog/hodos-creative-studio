@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 
@@ -43,9 +43,30 @@ export default function HeatAssignmentPage({
 }) {
   const router = useRouter()
   const [assigned, setAssigned] = useState(false)
+  const [generating, setGenerating] = useState(false)
 
   const hasAssignments = heats.length > 0
   const FINA_ORDER = [4, 5, 3, 6, 2, 7, 1, 8]
+
+  // Auto-generate heat & lanes when participants > 8 and no heats exist yet
+  useEffect(() => {
+    if (!assigned && !hasAssignments && participants.length > 8) {
+      setGenerating(true)
+      fetch('/api/admin/heats/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ categoryId: category.id }),
+      })
+        .then((res) => {
+          if (res.ok) {
+            setAssigned(true)
+            router.refresh()
+          }
+        })
+        .catch(console.error)
+        .finally(() => setGenerating(false))
+    }
+  }, [])
 
   const getLaneData = (heat: Heat, lane: number) =>
     heat.heat_lanes.find((l) => l.nomor_lintasan === lane)
@@ -74,24 +95,17 @@ export default function HeatAssignmentPage({
             <>
               <div className="bg-muted/50 rounded-lg p-6">
                 <p className="text-sm text-muted-foreground mb-4">
-                  Total peserta: <strong>{participants.length}</strong>. Sistem akan otomatis menentukan heat dan lintasan sesuai aturan FINA.
+                  Total peserta: <strong>{participants.length}</strong>. {generating
+                    ? 'Sedang membuat seri & lintasan otomatis...'
+                    : participants.length > 8
+                    ? 'Sistem akan otomatis membuat seri dan lintasan sesuai aturan FINA.'
+                    : 'Seri akan dibuat otomatis saat peserta lebih dari 8 orang.'}
                 </p>
-                <Button
-                  className="bg-helix-bg text-helix-fg"
-                  onClick={async () => {
-                    const res = await fetch('/api/admin/heats/assign', {
-                      method: 'POST',
-                      headers: { 'Content-Type': 'application/json' },
-                      body: JSON.stringify({ categoryId: category.id }),
-                    })
-                    if (res.ok) {
-                      setAssigned(true)
-                      router.refresh()
-                    }
-                  }}
-                >
-                  Atur Heat & Lintasan Otomatis
-                </Button>
+                {generating && (
+                  <Button className="bg-helix-bg text-helix-fg" disabled>
+                    Membuat Seri...
+                  </Button>
+                )}
               </div>
             </>
           ) : (
@@ -120,7 +134,7 @@ export default function HeatAssignmentPage({
                         <td className="p-3 border border-border font-medium">
                           Heat {heat.nomor_heat}
                         </td>
-                        {[1, 2, 3, 4, 5, 6, 7, 8].map((lane) => {
+                        {FINA_ORDER.map((lane) => {
                           const laneData = getLaneData(heat, lane)
                           return (
                             <td key={lane} className="p-3 border border-border text-center h-24">

@@ -64,23 +64,47 @@ export async function GET(
 
   const { data: teams } = await supabase.from('teams').select('id, nama').eq('event_id', eventId)
 
-  const participantsByCategory = new Map<string, Array<{ id: string; nama: string; atlet_id: string | null; tempat_lahir: string | null; tanggal_lahir: string | null; tahun_lahir: number | null; gender: string | null; team_nama: string | null }>>()
+  const heatsByCategory = new Map<string, Array<{ id: string; nomor_heat: number; lanes: Array<{ nomor_lintasan: number; participant_id: string | null; waktu_prestasi: string | null; participant?: { id: string; nama: string; atlet_id: string | null; tempat_lahir: string | null; tanggal_lahir: string | null; tahun_lahir: number | null; gender: string | null; team_nama: string | null } }> }>>()
   for (const cat of categories ?? []) {
-    const { data: participants } = await supabase
-      .from('participants')
-      .select('id, nama, atlet_id, tempat_lahir, tanggal_lahir, tahun_lahir, gender, team_id, teams(nama)')
+    const { data: heats } = await supabase
+      .from('heats')
+      .select('id, nomor_heat')
       .eq('event_category_id', cat.id)
-      .order('nama', { ascending: true })
-    participantsByCategory.set(cat.id, (participants ?? []).map((p: any) => ({
-      id: p.id,
-      nama: p.nama,
-      atlet_id: p.atlet_id ?? null,
-      tempat_lahir: p.tempat_lahir ?? null,
-      tanggal_lahir: p.tanggal_lahir ?? null,
-      tahun_lahir: p.tahun_lahir ?? null,
-      gender: p.gender ?? null,
-      team_nama: p?.teams?.nama ?? null,
-    })))
+      .order('nomor_heat', { ascending: true })
+
+    const heatIds = (heats ?? []).map((h: any) => h.id)
+    const heatList: any[] = []
+    if (heatIds.length > 0) {
+      const { data: lanes } = await supabase
+        .from('heat_lanes')
+        .select('id, heat_id, nomor_lintasan, participant_id, waktu_prestasi, participants(id, nama, atlet_id, tempat_lahir, tanggal_lahir, tahun_lahir, gender, teams(nama))')
+        .in('heat_id', heatIds)
+        .order('nomor_lintasan', { ascending: true })
+
+      for (const heat of heats ?? []) {
+        const heatLanes = (lanes ?? []).filter((l: any) => l.heat_id === heat.id)
+        heatList.push({
+          id: heat.id,
+          nomor_heat: heat.nomor_heat,
+          lanes: heatLanes.map((l: any) => ({
+            nomor_lintasan: l.nomor_lintasan,
+            participant_id: l.participant_id,
+            waktu_prestasi: l.waktu_prestasi,
+            participant: l.participants ? {
+              id: l.participants.id,
+              nama: l.participants.nama,
+              atlet_id: l.participants.atlet_id ?? null,
+              tempat_lahir: l.participants.tempat_lahir ?? null,
+              tanggal_lahir: l.participants.tanggal_lahir ?? null,
+              tahun_lahir: l.participants.tahun_lahir ?? null,
+              gender: l.participants.gender ?? null,
+              team_nama: l.participants.teams?.nama ?? null,
+            } : undefined,
+          })),
+        })
+      }
+    }
+    heatsByCategory.set(cat.id, heatList)
   }
 
   const pdfBuffer = makeBukuAcaraPdf({
@@ -94,7 +118,7 @@ export async function GET(
       urutan: c.urutan,
     })),
     teams: teams ?? [],
-    participantsByCategory,
+    heatsByCategory,
   })
 
   return new NextResponse(pdfBuffer as any, {

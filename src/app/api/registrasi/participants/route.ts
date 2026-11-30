@@ -2,6 +2,7 @@ import { createServerClient } from '@/lib/supabase/server'
 import { NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
 import { generateAtletId } from '@/lib/atlet-id'
+import { assignHeatsAndLanes } from '@/lib/heat-assignment'
 
 async function getAuthorizedProfile(supabase: any) {
   const { data: { user } } = await supabase.auth.getUser()
@@ -49,22 +50,38 @@ export async function POST(req: Request) {
   let resolvedGender = gender
 
   if (atlet_id) {
-    const { data: existingAthlete } = await supabase
+    // Coba cari by atlet_id (HDS-XXXXX) atau by id (UUID)
+    let existingAthlete = null
+    const { data: byAtletId } = await supabase
       .from('participants')
       .select('nama, tempat_lahir, tanggal_lahir, gender')
-      .eq('id', atlet_id)
+      .eq('atlet_id', atlet_id)
       .single()
+    if (byAtletId) {
+      existingAthlete = byAtletId
+    } else {
+      const { data: byId } = await supabase
+        .from('participants')
+        .select('nama, tempat_lahir, tanggal_lahir, gender')
+        .eq('id', atlet_id)
+        .single()
+      if (byId) existingAthlete = byId
+    }
     if (existingAthlete) {
-      resolvedNama = existingAthlete.nama
-      resolvedTempatLahir = existingAthlete.tempat_lahir
-      resolvedTanggalLahir = existingAthlete.tanggal_lahir
-      resolvedGender = existingAthlete.gender
+      resolvedNama = existingAthlete.nama ?? nama
+      resolvedTempatLahir = existingAthlete.tempat_lahir ?? tempat_lahir
+      resolvedTanggalLahir = existingAthlete.tanggal_lahir ?? tanggal_lahir
+      resolvedGender = existingAthlete.gender ?? gender
     }
   }
 
-  if (!resolvedNama || !resolvedTempatLahir || !resolvedTanggalLahir || !resolvedGender) {
-    return NextResponse.json({ error: 'Field wajib: nama, tempat_lahir, tanggal_lahir, gender' }, { status: 400 })
+  if (!resolvedNama) {
+    return NextResponse.json({ error: 'Field wajib: nama' }, { status: 400 })
   }
+  // Fallback untuk field yang mungkin null (atlet lama / data seed)
+  resolvedTempatLahir = resolvedTempatLahir || '-'
+  resolvedTanggalLahir = resolvedTanggalLahir || new Date().toISOString().split('T')[0]
+  resolvedGender = resolvedGender || 'putra'
 
   // Tentukan tim yang digunakan
   let timToUse = tim
@@ -130,6 +147,56 @@ export async function POST(req: Request) {
 
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 })
+  }
+
+  // Auto-generate heats when category has more than 8 participants and no heats exist yet
+  if (kategori_id) {
+    try {
+      const { data: existingHeats } = await supabase
+        .from('heats')
+        .select('id')
+        .eq('event_category_id', kategori_id)
+
+      if (!existingHeats || existingHeats.length === 0) {
+        const { data: catParticipants } = await supabase
+          .from('participants')
+          .select('id, nama, catatan_waktu_prestasi')
+          .eq('event_category_id', kategori_id)
+
+        if (catParticipants && catParticipants.length > 8) {
+          const { totalHeats, assignments } = assignHeatsAndLanes(
+            catParticipants.map((p) => ({
+              id: p.id,
+              nama: p.nama,
+              waktu_prestasi: p.catatan_waktu_prestasi ?? '',
+            }))
+          )
+
+          const { data: newHeats } = await supabase
+            .from('heats')
+            .insert(
+              Array.from({ length: totalHeats }, (_, i) => ({
+                event_category_id: kategori_id,
+                nomor_heat: i + 1,
+              }))
+            )
+            .select('id, nomor_heat')
+
+          if (newHeats) {
+            const heatIdByNumber = new Map(newHeats.map((h) => [h.nomor_heat, h.id]))
+            const laneInserts = assignments.map((a) => ({
+              heat_id: heatIdByNumber.get(a.heat)!,
+              nomor_lintasan: a.lane,
+              participant_id: a.participantId,
+              waktu_prestasi: null,
+            }))
+            await supabase.from('heat_lanes').insert(laneInserts)
+          }
+        }
+      }
+    } catch (e) {
+      console.error('Auto-heat generation failed:', e)
+    }
   }
 
   return NextResponse.json(participant)

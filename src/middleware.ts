@@ -1,3 +1,4 @@
+// Middleware untuk melindungi rute dan membuat event publik
 import { createServerClient, type CookieOptions } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
@@ -53,8 +54,8 @@ export async function middleware(request: NextRequest) {
 
   const pathname = request.nextUrl.pathname
 
-  // Public routes that don't need auth
-  const isPublic = pathname === '/' || pathname === LOGIN_ROUTE || pathname.startsWith('/api/') || pathname.startsWith('/_next/') || pathname.startsWith('/download/') || pathname.startsWith('/events')
+  // Public routes - tidak perlu login
+  const isPublic = pathname === '/' || pathname === LOGIN_ROUTE || pathname.startsWith('/api/') || pathname.startsWith('/_next/') || pathname.startsWith('/download/') || pathname.includes('/events')
 
   // Download routes - role gated
   if (pathname.startsWith(DOWNLOAD_ROLE_PREFIX)) {
@@ -73,7 +74,7 @@ export async function middleware(request: NextRequest) {
     return response
   }
 
-  // Admin routes - super_admin or admin
+  // Admin routes - super_admin atau admin
   if (pathname.startsWith(ADMIN_ROUTE_PREFIX)) {
     if (!user) {
       return NextResponse.redirect(new URL(`${LOGIN_ROUTE}?callback=${pathname}`, request.url))
@@ -107,7 +108,7 @@ export async function middleware(request: NextRequest) {
     return response
   }
 
-  // Official routes - official, admin, super_admin (Panel Official: daftarkan atlet ke database tim)
+  // Official routes - official, admin, super_admin
   if (pathname.startsWith(OFFICIAL_ROUTE_PREFIX)) {
     if (!user) {
       return NextResponse.redirect(new URL(`${LOGIN_ROUTE}?callback=${pathname}`, request.url))
@@ -141,7 +142,7 @@ export async function middleware(request: NextRequest) {
     return response
   }
 
-  // If authenticated and on login page, redirect to dashboard based on role
+  // Jika sudah login dan di halaman login, redirect ke dashboard
   if (pathname === LOGIN_ROUTE && user) {
     const { data: profile } = await supabase
       .from('profiles')
@@ -178,6 +179,5 @@ export const config = {
     '/wasit/:path*',
     '/download/:path*',
     '/login',
-    '/((?!api|_next/static|_next/image|favicon.ico).*)',
   ],
 }

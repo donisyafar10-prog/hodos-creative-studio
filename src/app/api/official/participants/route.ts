@@ -47,6 +47,7 @@ export async function GET() {
 
   // Filter by team for non-super_admin
   // Panel official: team global (event_id IS NULL)
+  // super_admin: bisa lihat semua atlet tanpa filter
   if (auth.profile.role !== 'super_admin') {
     const { data: userTeams } = await supabase
       .from('teams')

@@ -1,9 +1,7 @@
 import { createServerClient } from '@/lib/supabase/server'
 import { NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
-
-// FINA lane order: waktu tercepat di lintasan 4,5,3,6,2,7,1,8
-const FINA_LANES = [4, 5, 3, 6, 2, 7, 1, 8]
+import { assignHeatsAndLanes, parseWaktuToSeconds } from '@/lib/heat-assignment'
 
 export async function POST(req: Request) {
   const cookieStore = cookies()
@@ -37,59 +35,52 @@ export async function POST(req: Request) {
     .from('participants')
     .select('id, nama, catatan_waktu_prestasi')
     .eq('event_category_id', categoryId)
-    .order('catatan_waktu_prestasi', { ascending: true }) // terlama → tercepat
 
   if (!participants || participants.length === 0) {
     return NextResponse.json({ error: 'Tidak ada peserta untuk kategori ini' }, { status: 400 })
   }
 
-  // Urutkan: terlama → tercepat (ascending). Seri terakhir = tercepat.
-  const sorted = [...participants].sort((a, b) => {
-    const ta = a.catatan_waktu_prestasi ?? '99:99:99'
-    const tb = b.catatan_waktu_prestasi ?? '99:99:99'
-    return ta.localeCompare(tb)
-  })
-
-  // Bagi ke seri (8 per seri). Seri pertama = terlama, seri terakhir = tercepat.
-  const heats: any[] = []
-  const HEAT_SIZE = 8
-  let heatNumber = 1
-  for (let i = 0; i < sorted.length; i += HEAT_SIZE) {
-    const chunk = sorted.slice(i, i + HEAT_SIZE)
-    // Dalam satu seri, urutkan tercepat → terlama untuk mapping FINA
-    const withinHeatSorted = [...chunk].sort((a, b) => {
-      const ta = a.catatan_waktu_prestasi ?? '99:99:99'
-      const tb = b.catatan_waktu_prestasi ?? '99:99:99'
-      return tb.localeCompare(ta) // tercepat dulu
-    })
-
-    // Buat heat
-    const { data: heat, error: heatError } = await supabase
-      .from('heats')
-      .insert({ event_category_id: categoryId, nomor_heat: heatNumber })
-      .select('id')
-      .single()
-
-    if (heatError || !heat) {
-      return NextResponse.json({ error: heatError?.message ?? 'Gagal buat heat' }, { status: 500 })
-    }
-
-    // Assign lintasan pakai FINA
-    const lanes = withinHeatSorted.map((p, idx) => ({
-      heat_id: heat.id,
-      nomor_lintasan: FINA_LANES[idx] ?? (idx + 1),
-      participant_id: p.id,
-      waktu_prestasi: p.catatan_waktu_prestasi ?? null,
+  // Sort participants using parseWaktuToSeconds for accurate FINA-compliant ordering
+  const sortedParticipants = participants
+    .map(p => ({
+      id: p.id,
+      nama: p.nama,
+      waktu_prestasi: p.catatan_waktu_prestasi ?? '',
+      seconds: parseWaktuToSeconds(p.catatan_waktu_prestasi ?? '').seconds,
     }))
+    .sort((a, b) => a.seconds - b.seconds)
 
-    const { error: laneError } = await supabase.from('heat_lanes').insert(lanes)
-    if (laneError) {
-      return NextResponse.json({ error: laneError.message }, { status: 500 })
-    }
+  // Gunakan algoritma FINA terpusat dari lib (sama dengan /assign)
+  const { totalHeats, assignments } = assignHeatsAndLanes(sortedParticipants)
 
-    heats.push({ heatNumber, count: chunk.length })
-    heatNumber++
+  const { data: newHeats, error: hError } = await supabase
+    .from('heats')
+    .insert(
+      Array.from({ length: totalHeats }, (_, i) => ({
+        event_category_id: categoryId,
+        nomor_heat: i + 1,
+      }))
+    )
+    .select('id, nomor_heat')
+
+  if (hError) {
+    return NextResponse.json({ error: hError.message }, { status: 500 })
   }
 
-  return NextResponse.json({ success: true, heats })
+  const heatIdByNumber = new Map(newHeats!.map((h) => [h.nomor_heat, h.id]))
+
+  const laneInserts = assignments.map((a) => ({
+    heat_id: heatIdByNumber.get(a.heat)!,
+    nomor_lintasan: a.lane,
+    participant_id: a.participantId,
+    waktu_prestasi: null,
+  }))
+
+  const { error: lError } = await supabase.from('heat_lanes').insert(laneInserts)
+
+  if (lError) {
+    return NextResponse.json({ error: lError.message }, { status: 500 })
+  }
+
+  return NextResponse.json({ success: true, totalHeats, assignments })
 }
